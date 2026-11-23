@@ -19,7 +19,11 @@ text-transform: none;
 line-height: 1;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
-  *margin-right: .3em; // fixes ie7 issues
+  // Three IE7 star-hack declarations were removed from this file (`*margin-right`
+  // here, two `*line-height` in icon-stack below). LightningCSS cannot parse a
+  // `*`-prefixed property and reported each one on every build; errorRecovery
+  // skipped them anyway, and no browser since IE7 reads them, so dropping them
+  // changes nothing but the log.
 }
 
 @mixin border-radius($radius) {
@@ -46,11 +50,9 @@ line-height: 1;
       height: 100%;
       font-size: $top-font-size;
       line-height: inherit;
-      *line-height: $height;
     }
     .icon-stack-base {
       font-size: $base-font-size;
-      *line-height: #{$height / $base-font-size}em;
     }
   }
 }

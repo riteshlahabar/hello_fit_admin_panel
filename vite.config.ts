@@ -15,8 +15,10 @@ export default defineConfig({
           'import',
           'global-builtin',
           'color-functions',
-          'mixed-decls',
           'slash-div',
+          // Dart Sass 1.95 deprecated bootstrap-scss's `if($cond, $a, $b)` calls
+          // in favour of CSS `if()`. Vendor code, ~80 warnings a build.
+          'if-function',
         ],
       },
     },
