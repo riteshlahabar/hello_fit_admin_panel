@@ -95,7 +95,11 @@ const columns: ColumnDef<Booking>[] = [
       const extra = r.sessions.length - 1;
       return (
         <div>
-          <div>{new Date(s.sessionDate).toLocaleDateString()}</div>
+          {/* `dd-mm-yyyy` from the API (hard rule 4, client 23-11-2026).
+            It was `new Date(…).toLocaleDateString()`, which printed the
+            browser's locale — `mm/dd/yyyy` here. Printed, never re-parsed:
+            `new Date('24-11-2026')` is Invalid Date. */}
+        <div>{s.sessionDate}</div>
           <span className='f-light f-12'>
             {`${formatMinute(s.fromMinute)} – ${formatMinute(s.toMinute)}`}
             {extra > 0 ? ` +${extra} more` : ''}
@@ -191,7 +195,7 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
                   {sessions.map((s) => (
                     <tr key={s.id}>
                       <td>{s.sequence}</td>
-                      <td>{new Date(s.sessionDate).toLocaleDateString()}</td>
+                      <td>{s.sessionDate}</td>
                       <td>
                         {`${formatMinute(s.fromMinute)} – ${formatMinute(s.toMinute)}`}
                       </td>
@@ -221,7 +225,7 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
                   ) : (
                     history.map((h) => (
                       <tr key={h.id}>
-                        <td>{new Date(h.createdAt).toLocaleString()}</td>
+                        <td>{h.createdAt}</td>
                         <td>
                           {`${h.fromStatus ? labelOf(h.fromStatus, STATUS_OPTIONS) : '—'} → ${labelOf(h.toStatus, STATUS_OPTIONS)}`}
                         </td>
