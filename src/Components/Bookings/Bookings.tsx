@@ -186,6 +186,11 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
                   <tr>
                     <th scope='col'>#</th>
                     <th scope='col'>Date</th>
+                    {/* The weekday, after the date — client, 23-11-2026. It
+                        comes from the API as `sessionDay`: the date beside it
+                        is already `dd-mm-yyyy`, and `new Date('24-11-2026')`
+                        is Invalid Date, so the day is never derived here. */}
+                    <th scope='col'>Day</th>
                     <th scope='col'>Time</th>
                     <th scope='col'>Trainer</th>
                     <th scope='col'>Status</th>
@@ -196,6 +201,7 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
                     <tr key={s.id}>
                       <td>{s.sequence}</td>
                       <td>{s.sessionDate}</td>
+                      <td>{s.sessionDay ?? '—'}</td>
                       <td>
                         {`${formatMinute(s.fromMinute)} – ${formatMinute(s.toMinute)}`}
                       </td>
@@ -207,7 +213,12 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
               </table>
 
               {/* 6.6 asks for the acceptance, rejection and cancellation
-                  record — this is it, straight from booking_status_history. */}
+                  record — this is it, from booking_status_history.
+                  **One row per change, not per session** (client,
+                  23-11-2026): every transition is written per session, so a
+                  10-session package repeated the same line ten times. The API
+                  collapses them and says how many sessions each change
+                  covered; the per-session rows are still in the table. */}
               <table className='table'>
                 <thead>
                   <tr>
@@ -227,7 +238,14 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
                       <tr key={h.id}>
                         <td>{h.createdAt}</td>
                         <td>
-                          {`${h.fromStatus ? labelOf(h.fromStatus, STATUS_OPTIONS) : '—'} → ${labelOf(h.toStatus, STATUS_OPTIONS)}`}
+                          <div>
+                            {`${h.fromStatus ? labelOf(h.fromStatus, STATUS_OPTIONS) : '—'} → ${labelOf(h.toStatus, STATUS_OPTIONS)}`}
+                          </div>
+                          {h.sessions > 1 ? (
+                            <span className='f-light f-12'>
+                              {`all ${h.sessions} sessions`}
+                            </span>
+                          ) : null}
                         </td>
                         <td>{h.actorType}</td>
                         <td>{h.reason ?? '—'}</td>
@@ -248,6 +266,8 @@ interface BookingSessionDetail {
   id: string;
   sequence: number;
   sessionDate: string;
+  /** `Mon` … `Sun`, computed server-side beside `sessionDate`. */
+  sessionDay: string | null;
   fromMinute: number;
   toMinute: number;
   status: SessionStatus;
@@ -261,6 +281,8 @@ interface StatusHistoryRow {
   actorType: string;
   reason: string | null;
   createdAt: string;
+  /** How many of the booking's sessions this one change moved. */
+  sessions: number;
 }
 
 /** `POST :id/cancel`. Reason mandatory; no refund is issued. */
