@@ -121,8 +121,13 @@ body.dark-only {
 @import 'components/tour';
 @import 'components/typeahead-search';
 @import 'components/react-plugin';
-@import 'components/slick.scss';
-@import 'components/slick-theme.scss';
+// Cuba's slick-carousel CSS is dropped: react-slick is not a dependency and no
+// screen renders a carousel, so this was dead weight whose @font-face also
+// pointed at `../../fonts/slick.*` -- a path only valid before Sass flattened
+// the partials, which is what made the build warn on five unresolved fonts.
+// The font files stay in `assets/fonts/` for whenever a carousel is wanted.
+// @import 'components/slick.scss';
+// @import 'components/slick-theme.scss';
 @import 'components/scrollbar';
 
 //	*** pages ***

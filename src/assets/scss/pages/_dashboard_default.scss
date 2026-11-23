@@ -211,7 +211,8 @@
   }
 }
 .widget-1 {
-  background-image: url(../../images/dashboard/widget-bg.png);
+  // Cuba ships no dashboard/widget-bg.png; the file is absent from this project, so the
+  // declaration could never paint and only made LightningCSS warn.
   background-size: cover;
   margin-bottom: 25px;
   i {

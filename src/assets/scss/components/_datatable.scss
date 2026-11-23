@@ -365,7 +365,8 @@ td.highlight {
   background-color: $light-color !important;
 }
 td.details-control {
-  background: url('../../images/details_open.png') no-repeat center center;
+  // Cuba ships no details_open.png; the file is absent from this project, so the
+  // declaration could never paint and only made LightningCSS warn.
   cursor: pointer;
 }
 // tr.shown td.details-control {

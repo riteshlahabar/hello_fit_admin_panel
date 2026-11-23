@@ -16,7 +16,8 @@
   }
   .hovercard {
     .cardheader {
-      background: url(../../images/other-images/bg-profile.png);
+      // Cuba ships no other-images/bg-profile.png; the file is absent from this project, so the
+      // declaration could never paint and only made LightningCSS warn.
       background-size: cover;
       background-position: 10%;
       height: 470px;

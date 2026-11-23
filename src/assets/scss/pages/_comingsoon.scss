@@ -2,7 +2,8 @@
      27. Coming Soon CSS Start
 ==========================**/
 .comingsoon-bgimg {
-  background: url(../../images/other-images/coming-soon-bg.jpg);
+  // Cuba ships no other-images/coming-soon-bg.jpg; the file is absent from this project, so the
+  // declaration could never paint and only made LightningCSS warn.
   background-position: bottom;
   background-size: cover;
 }

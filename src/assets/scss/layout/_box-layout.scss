@@ -3,7 +3,8 @@
 ==========================**/
 
 .box-layout {
-  background-image: url(../../images/other-images/boxbg.jpg);
+  // Cuba ships no other-images/boxbg.jpg; the file is absent from this project, so the
+  // declaration could never paint and only made LightningCSS warn.
   background-blend-mode: overlay;
   background-color: rgba($white, 0.5);
 

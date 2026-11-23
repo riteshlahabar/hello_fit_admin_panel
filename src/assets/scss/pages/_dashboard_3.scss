@@ -19,7 +19,8 @@
   }
 }
 .welcome-card {
-  background-image: url(../../images/dashboard-3/bg.jpg);
+  // Cuba ships no dashboard-3/bg.jpg; the file is absent from this project, so the
+  // declaration could never paint and only made LightningCSS warn.
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
