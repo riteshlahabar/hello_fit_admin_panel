@@ -493,6 +493,16 @@ const CrudPage = <T extends { id: string }>({
                                 text. `MoreVertical` rather than the `⋮`
                                 character, which renders at whatever weight
                                 the fallback font has. */}
+                            {/* A screen whose only action is View needs no
+                                menu: Trainers is that case since 26-11-2026,
+                                and a dots menu holding one item is a click
+                                spent on nothing. */}
+                            {rowView &&
+                            !update &&
+                            !rowActions &&
+                            !(remove && (!canDelete || canDelete(row))) ? (
+                              rowView(row)
+                            ) : (
                             <RowMenu
                               danger={
                                 remove && (!canDelete || canDelete(row))
@@ -518,6 +528,7 @@ const CrudPage = <T extends { id: string }>({
                                 </div>
                               ) : null}
                             </RowMenu>
+                            )}
                           </td>
                         </tr>
                       ))

@@ -96,6 +96,13 @@ export interface InstructorDocument {
   expiryDate: string | null;
   issueDate: string | null;
   createdAt: string;
+  /**
+   * Whether the stored file can be shown inline. Derived server-side from
+   * the object key's extension, because the key itself never
+   * leaves the API — the review page shows a thumbnail for an IMAGE and a
+   * file tile for a PDF.
+   */
+  fileKind: 'IMAGE' | 'PDF' | 'OTHER';
 }
 
 /**
@@ -220,7 +227,9 @@ export const instructorsApi = {
    * `APPROVED` is refused again while any must-verify document is unverified
    * or expired — the refusal names which.
    */
-  changeStage: (id: string, body: { stage: OnboardingStage; reason: string }) =>
+  // The note is optional on an approval and required on a rejection (client,
+  // 26-11-2026); the DTO enforces the second half.
+  changeStage: (id: string, body: { stage: OnboardingStage; reason?: string }) =>
     api.post<Instructor>(`${BASE}/${id}/stage`, body),
 
   /**

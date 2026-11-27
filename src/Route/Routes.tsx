@@ -23,6 +23,7 @@ import AdminUsers from '../Components/Administration/AdminUsers';
 import Roles from '../Components/Administration/Roles';
 import Customers from '../Components/Customers/Customers';
 import Instructors from '../Components/Instructors/Instructors';
+import TrainerDetail from '../Components/Instructors/TrainerDetail';
 import Bookings from '../Components/Bookings/Bookings';
 import CustomerReviews from '../Components/Reviews/CustomerReviews';
 import InstructorReviews from '../Components/Reviews/InstructorReviews';
@@ -52,6 +53,10 @@ export const routes: AppRoute[] = [
   // a teacher applies from the app.
   { path: `/management/customers`, Component: <Customers /> },
   { path: `/management/instructors`, Component: <Instructors /> },
+  // The review page the row's View icon opens (client, 26-11-2026) — inside
+  // the shell, not a dialog, so the sidebar stays and one applicant can be
+  // linked to.
+  { path: `/management/instructors/:id`, Component: <TrainerDetail /> },
   // Bookings — PDF 6.6 Booking Management.
   { path: `/management/bookings`, Component: <Bookings /> },
   // Transactions — PDF 6.7 Payment and Transaction Management (read-only).

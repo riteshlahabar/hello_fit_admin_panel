@@ -7,47 +7,32 @@
 // from the app, and one who should not be working is blacklisted rather than
 // deleted — their sessions, earnings and reviews have to survive.
 //
-// The Edit dialog carries the **ops-owned** fields only: branch, the services
-// this provider may deliver, and the daily cap. Their own bio, languages and
-// specialisations are theirs — `AdminUpdateInstructorDto` has no such fields
-// and the API would refuse them. **Travel buffer and radius came off on
-// 20-11-2026** (client); the columns remain, fed by the trainer app and by
-// `scheduling.defaultTravelBufferMin`.
+// **The row has one action: View** (client, 26-11-2026). Documents, Edit and
+// Stage were three dialogs here until that day; all three are now sections of
+// the review page at `/management/instructors/:id`, so the dots menu would
+// hold a single item and `CrudPage` renders the icon on its own instead.
+// Status is the exception the client kept in the row (20-11-2026):
+// `StatusToggle.tsx` renders in the Status column with the reason dialog the
+// route demands.
 //
-// **Services is how a provider reaches the website** (PDF 6.5, "manage
-// permitted service visibility"). What is picked here is published — the
-// row-menu publish dialog went with the same instruction — and the options
-// are narrowed to the categories the provider chose at registration, which is
-// what `specialisations` holds.
-//
-// **Stage, status and documents are not form fields.** Each is its own route with its
-// own permission and its own refusals, so each is a dialog of its own in the
-// row menu: `StageModal.tsx`, `DocumentsModal.tsx`, and `TrainerViewModal.tsx`
-// above Edit. Status is the one exception: the client asked for it as a switch
-// in the row (20-11-2026), so `StatusToggle.tsx` renders in the Status column
-// and carries the reason dialog the route demands. This file is the table and
-// the fields only — the four were one 538-line file until 20-11-2026.
+// **No `fields` and no `update`.** The ops form went with the dialog: Services
+// moved to the page, and Branch and the daily session cap came off the panel
+// entirely (client, 26-11-2026). Both are still columns on the record and the
+// API still accepts them — nothing in the panel sets them now.
 
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Input } from 'reactstrap';
-import TrainerViewModal from './TrainerViewModal';
-import DocumentsModal from './DocumentsModal';
-import StageModal from './StageModal';
 import columns from './instructorColumns';
+import TrainerViewLink from './TrainerViewLink';
 import CrudPage from '../Common/CrudPage';
-import type { FieldDef } from '../Common/CrudPage';
 import {
   instructorsApi,
   ONBOARDING_STAGES,
   type Instructor,
   type OnboardingStage,
 } from '../../Services/instructors.api';
-import { useBranchOptions } from '../Masters/useCityOptions';
-import { useTrainerServiceOptions } from './useTrainerServiceOptions';
 
 const Instructors = () => {
-  const branches = useBranchOptions();
-  const servicesFor = useTrainerServiceOptions();
   const [stage, setStage] = useState('');
 
   // No "show deleted" flag on this list, so CrudPage's switch is off. The API
@@ -63,71 +48,34 @@ const Instructors = () => {
     [stage],
   );
 
-  /** The ops-owned fields: branch, the services allowed, the daily cap. */
-  const fields: FieldDef<Instructor>[] = [
-    {
-      name: 'branchId',
-      label: 'Branch',
-      type: 'select',
-      options: branches,
-      readValue: (r) => r.branchId ?? '',
-    },
-    { name: 'dailySessionCap', label: 'Daily session cap', type: 'number' },
-    {
-      name: 'serviceIds',
-      label: 'Services',
-      type: 'multiselect',
-      wide: true,
-      // Narrowed per row, which is why `options` is given the row: the
-      // catalogue is one list, but what this provider may deliver depends on
-      // the categories they chose at registration.
-      options: (_form, row) => servicesFor(row?.specialisations),
-      help: 'Only their registration categories. This is what the site shows.',
-      // The whole set goes on the wire — an id left out is withdrawn — so
-      // the value is every service currently active on the row.
-      readValue: (r) =>
-        (r.instructorServices ?? []).map((o) => o.serviceId).join(','),
-    },
-  ];
-
   return (
     <CrudPage<Instructor>
       title='Trainers'
       singular='Trainer'
       parent='Management'
       columns={columns}
-      fields={fields}
+      fields={[]}
       load={load}
-      update={instructorsApi.update}
       canCreate={false}
       hasActiveFlag={false}
-      // Above Edit (client, 20-11-2026): look at the file, then change it.
-      rowView={(row) => <TrainerViewModal instructor={row} />}
-      rowActions={(row, refresh) => (
-        <Fragment>
-          <DocumentsModal instructor={row} />
-          {/* No Services item: PDF 6.5's visibility switch is the Edit
-              dialog's Services select now (client, 20-11-2026). */}
-          <StageModal instructor={row} onDone={refresh} />
-        </Fragment>
+      rowView={(row) => (
+        <TrainerViewLink id={row.id} name={row.name || row.user.mobile} />
       )}
       toolbar={
-        <Fragment>
-          <Input
-            type='select'
-            bsSize='sm'
-            value={stage}
-            onChange={(e) => setStage(e.target.value)}
-            className='hf-filter-control'
-            aria-label='Filter by stage'>
-            <option value=''>Any stage</option>
-            {ONBOARDING_STAGES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </Input>
-        </Fragment>
+        <Input
+          type='select'
+          bsSize='sm'
+          value={stage}
+          onChange={(e) => setStage(e.target.value)}
+          className='hf-filter-control'
+          aria-label='Filter by stage'>
+          <option value=''>Any stage</option>
+          {ONBOARDING_STAGES.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </Input>
       }
     />
   );

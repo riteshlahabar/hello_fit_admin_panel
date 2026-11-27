@@ -1,0 +1,210 @@
+// The trainer review page — client, 26-11-2026: the View dialog became a
+// route, with documents as cards, a tick list of services and two decision
+// buttons.
+//
+// It reuses `detail-view.scss` for the identity strip and the fact grids;
+// this file is only the three things that dialog never had. Every colour
+// comes from the theme variables `app.scss` exports, because Cuba's `.txt-*`
+// helpers live in a prebuilt stylesheet the panel does not compile.
+
+// One action in the Action column, so an icon rather than a dots menu.
+.hf-row-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  color: $semi-dark;
+
+  &:hover,
+  &:focus-visible {
+    background-color: $light-semi-gray;
+    color: var(--theme-default);
+  }
+}
+
+// Cards, not table rows: the image is what the reviewer is judging, and a
+// thumbnail in a cell is 40px of nothing.
+.hf-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.hf-doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 6px;
+}
+
+.hf-doc-thumb {
+  display: block;
+  width: 100%;
+  height: 130px;
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 4px;
+  background-color: $light-semi-gray;
+  overflow: hidden;
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// A PDF has no inline preview; its tile says so and opens a tab instead.
+.hf-doc-thumb-file {
+  color: $semi-dark;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+.hf-doc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  strong {
+    font-size: 13px;
+  }
+}
+
+.hf-doc-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: 6px;
+  }
+
+  dt {
+    color: $semi-dark;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 11px;
+  }
+}
+
+// Why it was rejected is the one line the trainer was sent, so it is never
+// hidden behind a hover.
+.hf-doc-remark {
+  margin: 0;
+  color: $danger-color;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.hf-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+// The services tick list: one row per service, its state on the right.
+.hf-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 6px 18px;
+  margin-bottom: 12px;
+}
+
+.hf-service-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $light-semi-gray;
+  }
+
+  input {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}
+
+.hf-service-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.hf-decision-note {
+  max-width: 520px;
+  margin-bottom: 10px;
+}
+
+// The API's own measured blockers, not a description: without them a refused
+// Approve reads as arbitrary.
+.hf-decision-blockers {
+  margin-bottom: 10px;
+  padding-left: 18px;
+  color: $danger-color;
+  font-size: 12px;
+}
+
+// The image viewer: nothing but the picture and a close button on its corner.
+.hf-image-modal {
+  .modal-content {
+    background-color: transparent;
+    border: none;
+  }
+}
+
+.hf-image-body {
+  position: relative;
+  padding: 0;
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: calc(100vh - 120px);
+    object-fit: contain;
+    border-radius: 6px;
+    background-color: $black;
+  }
+}
+
+.hf-image-close {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: $white;
+  font-size: 15px;
+  line-height: 1;
+
+  &:hover,
+  &:focus-visible {
+    background-color: $danger-color;
+  }
+}

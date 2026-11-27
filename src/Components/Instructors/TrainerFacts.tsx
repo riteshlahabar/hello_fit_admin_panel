@@ -89,9 +89,11 @@ export const ProfileFacts = ({ row }: { row: InstructorDetail }) => (
       />
     </Section>
 
+    {/* Branch and the daily session cap came off the panel entirely (client,
+        26-11-2026) along with the Edit dialog that set them. Both are still
+        columns on the record and the API still accepts them — no screen
+        shows or sets them now. */}
     <Section title='Operations'>
-      <Fact label='Branch' value={row.branch?.name ?? 'Unassigned'} />
-      <Fact label='Daily session cap' value={String(row.dailySessionCap)} />
       <Fact
         label='Commission'
         value={money(row.commissionPct) || 'Service default'}
