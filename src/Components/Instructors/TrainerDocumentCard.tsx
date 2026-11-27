@@ -14,10 +14,8 @@ import { Input } from 'reactstrap';
 import { Btn } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import type { BadgeTone } from '../Common/StatusBadge';
+import { docLabel, statusLabel } from './documentLabels';
 import type { InstructorDocument } from '../../Services/instructors.api';
-
-const title = (value: string) =>
-  value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ');
 
 const DOC_TONE: Record<string, BadgeTone> = {
   PENDING: 'light-warning',
@@ -58,7 +56,7 @@ const TrainerDocumentCard = ({
           type='button'
           className='hf-doc-thumb'
           onClick={onOpenImage}
-          aria-label={`Open ${title(doc.docType)} full size`}>
+          aria-label={`Open ${docLabel(doc.docType)} full size`}>
           <img src={src} alt='' />
         </button>
       ) : (
@@ -71,22 +69,16 @@ const TrainerDocumentCard = ({
       )}
 
       <div className='hf-doc-meta'>
-        <strong>{title(doc.docType)}</strong>
+        <strong>{docLabel(doc.docType)}</strong>
         <StatusBadge tone={DOC_TONE[doc.verifyStatus] ?? 'light-dark'}>
-          {title(doc.verifyStatus)}
+          {statusLabel(doc.verifyStatus)}
         </StatusBadge>
       </div>
 
-      <dl className='hf-doc-lines'>
-        <div>
-          <dt>Number</dt>
-          <dd>{doc.number || '—'}</dd>
-        </div>
-        <div>
-          <dt>Expires</dt>
-          <dd>{doc.expiryDate || '—'}</dd>
-        </div>
-      </dl>
+      {/* Number and Expires were dropped from the card on 27-11-2026 (client):
+          the reviewer reads both off the document image itself, and two "—"
+          lines on every card was all the pair showed for most types. They are
+          still on `InstructorDocument` for the expiry job. */}
 
       {/* Why it was rejected is the line the trainer was sent, so it stays on
           the card rather than behind a hover. */}

@@ -17,13 +17,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import TrainerDocumentCard from './TrainerDocumentCard';
 import TrainerImageModal from './TrainerImageModal';
+import { docLabel } from './documentLabels';
 import {
   instructorsApi,
   type InstructorDocument,
 } from '../../Services/instructors.api';
-
-const title = (value: string) =>
-  value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ');
 
 const TrainerDocumentCards = ({
   instructorId,
@@ -126,7 +124,7 @@ const TrainerDocumentCards = ({
       )}
 
       <TrainerImageModal
-        title={viewing ? title(viewing.docType) : ''}
+        title={viewing ? docLabel(viewing.docType) : ''}
         src={viewing ? (urls[viewing.id] ?? '') : ''}
         onClose={() => setViewing(null)}
       />
