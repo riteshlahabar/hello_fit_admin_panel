@@ -72,7 +72,7 @@ export const ProfileFacts = ({ row }: { row: InstructorDetail }) => (
       <Fact label='Bio' value={row.bio} wide />
     </Section>
 
-    <Section title='Address and area'>
+    <Section title='Permanent address and area'>
       <Fact label='Address' value={row.addressLine} wide />
       <Fact label='Landmark' value={row.landmark} />
       <Fact label='City' value={row.city} />
@@ -87,6 +87,33 @@ export const ProfileFacts = ({ row }: { row: InstructorDetail }) => (
             : ''
         }
       />
+    </Section>
+
+    {/* Both added 01-12-2026 (client). Ops reads these and nobody else does —
+        neither block is in the public provider view, the customer app or the
+        website. */}
+    <Section title='Current address'>
+      <Fact
+        label='Same as permanent'
+        value={
+          row.currentSameAsPermanent ? (
+            <StatusBadge tone='light-success'>Yes</StatusBadge>
+          ) : (
+            <StatusBadge tone='light-secondary'>No</StatusBadge>
+          )
+        }
+      />
+      <Fact label='Address' value={row.currentAddress?.addressLine} wide />
+      <Fact label='Landmark' value={row.currentAddress?.landmark} />
+      <Fact label='City' value={row.currentAddress?.city} />
+      <Fact label='State' value={row.currentAddress?.state} />
+      <Fact label='Pincode' value={row.currentAddress?.pincode} />
+    </Section>
+
+    <Section title='Emergency contact'>
+      <Fact label='Name' value={row.emergencyContactName} />
+      <Fact label='Relation' value={row.emergencyContactRelation} />
+      <Fact label='Mobile' value={row.emergencyContactMobile} />
     </Section>
 
     {/* Branch and the daily session cap came off the panel entirely (client,

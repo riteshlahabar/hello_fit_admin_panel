@@ -146,12 +146,29 @@ export interface InstructorDetail extends Instructor {
   bio: string | null;
   dob: string | null;
   photoUrl: string | null;
-  /** The wizard's address page. */
+  /** The wizard's address page — the **permanent** address since 01-12-2026. */
   addressLine: string | null;
   landmark: string | null;
   state: string | null;
   pincode: string | null;
   country: string | null;
+  /**
+   * The current (correspondence) address, resolved by the API: while
+   * `currentSameAsPermanent` is true this block **is** the permanent address,
+   * so the panel prints it without repeating the fallback.
+   */
+  currentSameAsPermanent: boolean;
+  currentAddress: {
+    addressLine: string | null;
+    landmark: string | null;
+    city: string | null;
+    state: string | null;
+    pincode: string | null;
+  } | null;
+  /** Ops-only. No customer surface is given these. */
+  emergencyContactName: string | null;
+  emergencyContactRelation: string | null;
+  emergencyContactMobile: string | null;
   clientsTrainedBand: string | null;
   serviceLocality: string | null;
   homeBaseLat: string | null;
