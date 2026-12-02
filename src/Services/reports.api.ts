@@ -11,6 +11,7 @@
 
 import { api } from './api';
 import { qs } from './masters.api';
+import { istDayInput } from './date';
 
 export interface ReportRange {
   from: string;
@@ -101,13 +102,14 @@ export function rupees(amount: number): string {
   })}`;
 }
 
-/** Calendar day as YYYY-MM-DD, offset by whole days from today. */
-export function day(offset = 0): string {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  return `${d.getFullYear()}-${month}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/**
+ * Calendar day as YYYY-MM-DD, offset by whole days from **today in India**.
+ *
+ * IST rather than the browser's zone since 02-12-2026: a report range is a
+ * business range, and it must not start a day earlier for an admin whose
+ * laptop is set to another zone.
+ */
+export const day = (offset = 0): string => istDayInput(offset);
 
 /** `CANCELLED_BY_CUSTOMER` → `Cancelled by customer`. */
 export function humanStatus(status: string): string {

@@ -102,6 +102,13 @@ function refreshOnce(): Promise<boolean> {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
+  /**
+   * A multipart body, for the one thing the panel uploads — the home banner
+   * image. Mutually exclusive with `body`: the Content-Type header is left
+   * unset so the browser writes its own boundary, which it cannot do if we
+   * name the type ourselves.
+   */
+  form?: FormData;
   /** Set for the login call, which must not carry or rotate a token. */
   anonymous?: boolean;
   signal?: AbortSignal;
@@ -126,7 +133,9 @@ async function send<T>(
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.form ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: options.signal,
     });
   } catch {
@@ -198,6 +207,9 @@ export const api = {
     send<T>(path, { method: 'PUT', body, signal }),
   delete: <T>(path: string, signal?: AbortSignal) =>
     send<T>(path, { method: 'DELETE', signal }),
+  /** POST a file. Same bearer, same refresh-on-401, same envelope. */
+  upload: <T>(path: string, form: FormData, signal?: AbortSignal) =>
+    send<T>(path, { method: 'POST', form, signal }),
 
   /** POST /admin/auth/login — no bearer, no refresh-on-401. */
   adminLogin: (email: string, password: string) =>

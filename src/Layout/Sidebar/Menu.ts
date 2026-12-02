@@ -232,6 +232,32 @@ export const MENUITEMS: MenuGroup[] = [
     ],
   },
   {
+    // PDF 6.11 Content Management — "maintain selected promotional text or
+    // banners". One item, because the client named one block: the website's
+    // home banner (02-12-2026). The search bar under it stays as it is.
+    //
+    // `layout` because the sprite carries no `settings` glyph — only the 40
+    // icons in public/svg/sprite.svg are valid.
+    menutitle: 'Settings',
+    menucontent: 'Website content',
+    Items: [
+      {
+        title: 'Settings',
+        icon: 'layout',
+        type: 'sub',
+        active: false,
+        children: [
+          {
+            path: '/settings/home-banner',
+            title: 'Home Banner',
+            type: 'link',
+            active: false,
+          },
+        ],
+      },
+    ],
+  },
+  {
     menutitle: 'Administration',
     menucontent: 'Staff accounts and what they can reach',
     Items: [

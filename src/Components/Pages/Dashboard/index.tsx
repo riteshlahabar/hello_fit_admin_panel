@@ -28,13 +28,13 @@ import {
   dashboardApi,
   type DashboardSummary,
 } from '../../../Services/dashboard.api';
+import { istDayInput } from '../../../Services/date';
 
-/** Local calendar day, not UTC — the API reads the date the same way. */
-const todayValue = () => {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
+/**
+ * Today in **Asia/Kolkata**, which is the day the API counts too. It read the
+ * browser's own zone until 02-12-2026.
+ */
+const todayValue = () => istDayInput();
 
 const money = (value: string | number) => `₹${Number(value).toFixed(2)}`;
 

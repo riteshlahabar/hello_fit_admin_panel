@@ -39,6 +39,7 @@ import {
   PaymentsReportPage,
   StatusReportPage,
 } from '../Components/Reports';
+import HomeBanner from '../Components/Settings/HomeBanner';
 
 export interface AppRoute {
   path: string;
@@ -102,4 +103,8 @@ export const routes: AppRoute[] = [
   // `admins` permission module to that role alone.
   { path: `/administration/admin-users`, Component: <AdminUsers /> },
   { path: `/administration/roles`, Component: <Roles /> },
+
+  // Settings — PDF 6.11 Content Management. One screen, one record: the
+  // client asked for one home banner and no slider (02-12-2026).
+  { path: `/settings/home-banner`, Component: <HomeBanner /> },
 ];

@@ -33,6 +33,7 @@ import {
   type EarningStatus,
 } from '../../Services/earnings.api';
 import { instructorsApi } from '../../Services/instructors.api';
+import { ddMmYyyy } from '../../Services/date';
 
 const STATUS_TONE: Record<EarningStatus, BadgeTone> = {
   PENDING: 'light-warning',
@@ -54,7 +55,7 @@ const columns: ColumnDef<Earning>[] = [
         <div>{r.session?.booking?.code ?? '—'}</div>
         <span className='f-light f-12'>
           {r.session
-            ? new Date(r.session.sessionDate).toLocaleDateString()
+            ? ddMmYyyy(r.session.sessionDate)
             : ''}
         </span>
       </div>
@@ -89,14 +90,14 @@ const columns: ColumnDef<Earning>[] = [
       if (!payout) {
         // PENDING earnings are waiting on the dispute window to close.
         return r.payableFrom
-          ? `payable ${new Date(r.payableFrom).toLocaleDateString()}`
+          ? `payable ${ddMmYyyy(r.payableFrom)}`
           : 'Not batched';
       }
       return (
         <div>
           <div>{payout.status}</div>
           <span className='f-light f-12'>
-            {`${new Date(payout.cycleFrom).toLocaleDateString()} – ${new Date(payout.cycleTo).toLocaleDateString()}`}
+            {`${ddMmYyyy(payout.cycleFrom)} – ${ddMmYyyy(payout.cycleTo)}`}
           </span>
         </div>
       );

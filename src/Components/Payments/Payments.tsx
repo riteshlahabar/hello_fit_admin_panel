@@ -34,6 +34,7 @@ import {
   type PaymentState,
   type RefundRow,
 } from '../../Services/payments.api';
+import { ddMmYyyy } from '../../Services/date';
 
 const STATE_TONE: Record<PaymentState, BadgeTone> = {
   CREATED: 'light-secondary',
@@ -93,7 +94,7 @@ const columns: ColumnDef<PaymentRow>[] = [
   {
     header: 'Date',
     cell: (r) =>
-      new Date(r.paidAt ?? r.createdAt).toLocaleDateString(),
+      ddMmYyyy(r.paidAt ?? r.createdAt),
   },
 ];
 
@@ -228,7 +229,7 @@ const ViewModal = ({ payment }: { payment: PaymentRow }) => {
                         <td>{r.status}</td>
                         <td>
                           {r.processedAt
-                            ? new Date(r.processedAt).toLocaleDateString()
+                            ? ddMmYyyy(r.processedAt)
                             : '—'}
                         </td>
                       </tr>

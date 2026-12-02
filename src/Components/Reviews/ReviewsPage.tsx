@@ -45,6 +45,7 @@ import {
   type ReviewDirection,
   type ReviewState,
 } from '../../Services/reviews.api';
+import { ddMmYyyy } from '../../Services/date';
 
 const STATE_TONE: Record<ReviewState, BadgeTone> = {
   PENDING: 'light-secondary',
@@ -189,7 +190,7 @@ const ModerateModal = ({
                 <th scope='row'>Session</th>
                 <td>
                   {review.session
-                    ? new Date(review.session.sessionDate).toLocaleDateString()
+                    ? ddMmYyyy(review.session.sessionDate)
                     : '—'}
                 </td>
               </tr>
