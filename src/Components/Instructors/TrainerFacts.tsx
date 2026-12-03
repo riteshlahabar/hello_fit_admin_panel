@@ -63,6 +63,9 @@ export const ProfileFacts = ({ row }: { row: InstructorDetail }) => (
         label='Experience'
         value={row.experienceYears > 0 ? `${row.experienceYears} yr` : ''}
       />
+      {/* The page-16 pick, read-only here — it is corrected, and the
+          commission typed, in the Experience panel below (02-12-2026). */}
+      <Fact label='Experience option' value={row.experience.label} wide />
       <Fact label='Qualification' value={row.qualification} />
       <Fact label='Institute' value={row.institute} />
       <Fact label='Clients trained' value={row.clientsTrainedBand} />

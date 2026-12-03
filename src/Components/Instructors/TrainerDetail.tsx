@@ -19,6 +19,7 @@ import { Breadcrumbs, Btn } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import { ProfileFacts, OnboardingFacts } from './TrainerFacts';
 import TrainerDocumentCards from './TrainerDocumentCards';
+import TrainerExperiencePanel from './TrainerExperiencePanel';
 import TrainerServicesPanel from './TrainerServicesPanel';
 import TrainerDecision from './TrainerDecision';
 import type { BadgeTone } from '../Common/StatusBadge';
@@ -123,6 +124,13 @@ const TrainerDetail = () => {
                     <TrainerDocumentCards
                       instructorId={row.id}
                       documents={row.documents}
+                      onDone={() => void read()}
+                    />
+                    {/* Before Services and the decision: the pick is what
+                        makes the certificates mandatory, so it is settled
+                        while the documents are still on screen. */}
+                    <TrainerExperiencePanel
+                      row={row}
                       onDone={() => void read()}
                     />
                     <TrainerServicesPanel row={row} onDone={() => void read()} />
