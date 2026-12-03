@@ -81,7 +81,13 @@ export const ProfileFacts = ({ row }: { row: InstructorDetail }) => (
       <Fact label='City' value={row.city} />
       <Fact label='State' value={row.state} />
       <Fact label='Pincode' value={row.pincode} />
-      <Fact label='Serves' value={row.serviceLocality} />
+      {/* The areas the provider serves are a list, not a value — they moved to
+          `TrainerServiceAreas` on 03-12-2026 when page 18 became a Google
+          search. `serviceLocality` is shown only when an older trainer still
+          has one, so the column is not silently lost. */}
+      {row.serviceLocality ? (
+        <Fact label='Serves (before 03-12-2026)' value={row.serviceLocality} />
+      ) : null}
       <Fact
         label='Home base'
         value={

@@ -20,6 +20,7 @@ import StatusBadge from '../Common/StatusBadge';
 import { ProfileFacts, OnboardingFacts } from './TrainerFacts';
 import TrainerDocumentCards from './TrainerDocumentCards';
 import TrainerExperiencePanel from './TrainerExperiencePanel';
+import TrainerServiceAreas from './TrainerServiceAreas';
 import TrainerServicesPanel from './TrainerServicesPanel';
 import TrainerDecision from './TrainerDecision';
 import type { BadgeTone } from '../Common/StatusBadge';
@@ -120,6 +121,9 @@ const TrainerDetail = () => {
                     </header>
 
                     <ProfileFacts row={row} />
+                    {/* The provider's own Google-picked areas (03-12-2026) —
+                        a list now, so it cannot be a fact row above. */}
+                    <TrainerServiceAreas rows={row.serviceAreas} />
                     <OnboardingFacts row={row} />
                     <TrainerDocumentCards
                       instructorId={row.id}

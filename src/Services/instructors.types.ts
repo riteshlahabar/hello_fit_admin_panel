@@ -113,6 +113,20 @@ export interface InstructorDocument {
  * No `customPrice`: provider-set pricing went on 17-11-2026, and the column
  * went with it. The rate is `service.basePrice`, whoever delivers the session.
  */
+export interface InstructorServiceArea {
+  id: string;
+  formattedAddress: string;
+  area: string | null;
+  city: string | null;
+  pincode: string | null;
+  /** The one the travel radius is measured from. */
+  isBase: boolean;
+  /** False when no active `ServiceArea` master row matches this area. */
+  searchable: boolean;
+  /** `dd-mm-yyyy HH:mm:ss` — hard rule 4. */
+  addedAt: string;
+}
+
 export interface InstructorOffering {
   id: string;
   level: string;
@@ -165,7 +179,15 @@ export interface InstructorDetail extends Instructor {
   emergencyContactRelation: string | null;
   emergencyContactMobile: string | null;
   clientsTrainedBand: string | null;
+  /** Written only by trainers who registered before 03-12-2026. */
   serviceLocality: string | null;
+  /**
+   * The areas the provider picked from the Google search on page 18
+   * (03-12-2026). `searchable: false` means no `ServiceArea` master row matches
+   * it, so customer search cannot surface the provider there yet — admin's cue
+   * to add the area.
+   */
+  serviceAreas: InstructorServiceArea[];
   homeBaseLat: string | null;
   homeBaseLng: string | null;
   offerings: InstructorOffering[];
