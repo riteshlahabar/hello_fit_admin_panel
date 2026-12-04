@@ -20,6 +20,7 @@ import StatusBadge from '../Common/StatusBadge';
 import { ProfileFacts, OnboardingFacts } from './TrainerFacts';
 import TrainerDocumentCards from './TrainerDocumentCards';
 import TrainerExperiencePanel from './TrainerExperiencePanel';
+import TrainerAvailability from './TrainerAvailability';
 import TrainerServiceAreas from './TrainerServiceAreas';
 import TrainerServicesPanel from './TrainerServicesPanel';
 import TrainerDecision from './TrainerDecision';
@@ -124,6 +125,10 @@ const TrainerDetail = () => {
                     {/* The provider's own Google-picked areas (03-12-2026) —
                         a list now, so it cannot be a fact row above. */}
                     <TrainerServiceAreas rows={row.serviceAreas} />
+                    {/* The hours they set on page 67 (04-12-2026) — read
+                        directly under the areas, since "where" and "when" are
+                        the two halves of whether they can be booked. */}
+                    <TrainerAvailability rows={row.availability} />
                     <OnboardingFacts row={row} />
                     <TrainerDocumentCards
                       instructorId={row.id}

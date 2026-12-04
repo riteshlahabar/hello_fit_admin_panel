@@ -127,6 +127,36 @@ export interface InstructorServiceArea {
   addedAt: string;
 }
 
+/**
+ * One availability range the provider saved on trainer app page 67 — a From/To
+ * span, the weekdays inside it that are on, and the time slots those days
+ * carry. Ranges add up: a day covered twice is bookable in both windows.
+ *
+ * Every string arrives formatted from the API (`dd-mm-yyyy` dates, `09:00 AM`
+ * times) — nothing here is parsed or constructed, hard rule 4.
+ */
+export interface InstructorAvailabilityRange {
+  rangeId: string;
+  fromDate: string;
+  /** Null only for the legacy open-ended rows seeded before 02-12-2026. */
+  toDate: string | null;
+  /** `Mon`, `Tue` … already named by the API. */
+  weekdayLabels: string[];
+  slots: { startTime: string; endTime: string }[];
+  /** Where the range sits against today in Asia/Kolkata. */
+  state: 'ACTIVE' | 'UPCOMING';
+}
+
+export interface InstructorAvailability {
+  /**
+   * True when the trainer has ever saved a range, expired ones included —
+   * what tells "never published" apart from "everything they set has run out".
+   */
+  everPublished: boolean;
+  /** Current and upcoming only. Expired ranges are not sent. */
+  ranges: InstructorAvailabilityRange[];
+}
+
 export interface InstructorOffering {
   id: string;
   level: string;
@@ -188,6 +218,12 @@ export interface InstructorDetail extends Instructor {
    * to add the area.
    */
   serviceAreas: InstructorServiceArea[];
+  /**
+   * The working hours the provider set on page 67 (client, 04-12-2026).
+   * Read-only on this screen — the provider owns their hours, admin reviews
+   * them. An empty `ranges` is why a trainer cannot be booked at all.
+   */
+  availability: InstructorAvailability;
   homeBaseLat: string | null;
   homeBaseLng: string | null;
   offerings: InstructorOffering[];
