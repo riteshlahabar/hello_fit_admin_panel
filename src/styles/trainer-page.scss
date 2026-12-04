@@ -124,6 +124,15 @@
     flex: 0 0 auto;
     margin: 0;
   }
+
+  // Cuba's reset paints every bare checkbox transparent, so a ticked service
+  // was Bootstrap's white tick on the white card — the box only showed when
+  // empty. Same repaint as the dialog's weekday grid; see `form-checks.scss`.
+  @include hf-visible-checkbox;
+}
+
+body.dark-only .hf-service-pick {
+  @include hf-visible-checkbox-dark;
 }
 
 .hf-service-name {

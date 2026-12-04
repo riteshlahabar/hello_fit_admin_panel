@@ -23,23 +23,16 @@
 //
 // Specificity: Cuba's rule is `.form-check-input[type='checkbox']` (0,2,0), so
 // the extra class below (0,3,0) wins without `!important`.
+//
+// The same repaint is needed wherever a bare checkbox of ours appears — the
+// dialog's weekday grid here, the trainer review page's services list in
+// `trainer-page.scss` (client, 04-12-2026: the tick was white on white) — so
+// it is one mixin included under each wrapper class.
 
-.hf-check-grid {
-  // Comfortable hit targets in a wrapping row — seven weekdays on one line at
-  // dialog width, two lines on a narrow screen.
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  padding-top: 6px;
-
-  .form-check {
-    margin: 0;
-  }
-
+@mixin hf-visible-checkbox {
   .form-check-input[type='checkbox'] {
     width: 16px;
     height: 16px;
-    margin-top: 0.15em;
     border: 1px solid $gray-60;
     border-radius: 3px;
     background-color: $white;
@@ -57,6 +50,39 @@
       outline-offset: 1px;
     }
   }
+}
+
+// Dark theme: the box itself is the page, only the checked fill carries.
+@mixin hf-visible-checkbox-dark {
+  .form-check-input[type='checkbox'] {
+    border-color: rgba($white, 0.25);
+    background-color: transparent;
+
+    &:checked {
+      border-color: var(--theme-deafult);
+      background-color: var(--theme-deafult);
+    }
+  }
+}
+
+.hf-check-grid {
+  // Comfortable hit targets in a wrapping row — seven weekdays on one line at
+  // dialog width, two lines on a narrow screen.
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-top: 6px;
+
+  .form-check {
+    margin: 0;
+  }
+
+  @include hf-visible-checkbox;
+
+  // Sits beside a 13px label, not centred in a flex row.
+  .form-check-input[type='checkbox'] {
+    margin-top: 0.15em;
+  }
 
   .form-check-label {
     cursor: pointer;
@@ -67,15 +93,7 @@
 }
 
 body.dark-only .hf-check-grid {
-  .form-check-input[type='checkbox'] {
-    border-color: rgba($white, 0.25);
-    background-color: transparent;
-
-    &:checked {
-      border-color: var(--theme-deafult);
-      background-color: var(--theme-deafult);
-    }
-  }
+  @include hf-visible-checkbox-dark;
 
   .form-check-label {
     color: $dark-all-font-color;
