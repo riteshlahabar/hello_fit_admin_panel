@@ -33,6 +33,10 @@
 // of the website's hero that sits beside it. See the file.
 @import './styles/home-banner.scss';
 
+// Ours. Catalog → Mandatory Questions — sortable header, error row,
+// the options editor's tags. See the file.
+@import './styles/questions.scss';
+
 // Ours. Cuba's collapsed sidebar expands again on hover, and its toggle sits
 // inside that hover area, so clicking looked like it did nothing. See the file.
 @import './styles/sidebar-toggle.scss';
@@ -49,3 +53,7 @@
 // Ours. The project palette on the login screen — Cuba's stock photo and its
 // lavender input tint were the two things there that were never HelloFit's.
 @import './styles/login-brand.scss';
+
+// Ours. Phone layout for every admin table — scroll sideways, no wrapping;
+// all inside a max-width 767.98px query. See the file.
+@import './styles/mobile-tables.scss';

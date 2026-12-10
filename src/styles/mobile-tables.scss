@@ -1,0 +1,80 @@
+// Phone layout for every admin list — ours, mobile only (client, 10-12-2026).
+//
+// Root cause: `.hf-crud-table` (crud-table.scss) is `table-layout: fixed` with
+// `overflow-wrap: anywhere`. Fixed layout sizes the table to its wrapper —
+// the viewport on a phone — and splits that between the columns, so a 360px
+// screen gave eight columns ~40px each and every word broke one letter per
+// line; the Stage badge, Status switch and View icon ran into each other.
+// `.table-responsive` was already there, but a table that never grows past
+// its wrapper never scrolls.
+//
+// Fix: below Bootstrap's md breakpoint (Cuba's own phone rules are
+// `max-width: 767px`; 767.98px is Bootstrap's md-down) the table goes back to
+// auto layout at its content width, cells stop wrapping, and the existing
+// `.table-responsive` wrapper scrolls it sideways inside the card. Everything
+// here sits inside the media query, so desktop is untouched.
+
+@media (max-width: 767.98px) {
+  // The scroll container every list already renders (CrudPage, ReportTable,
+  // QuestionTable, the trainer page's sub-tables).
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive > .table,
+  .hf-crud-table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .table-responsive > .table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    min-width: 80px;
+  }
+
+  // Columns that set a share of the width (`ColumnDef.width`) keep it as an
+  // inline style; on a phone that share is meaningless, content decides.
+  .hf-crud-table > thead > tr > th[style] {
+    width: auto !important;
+  }
+
+  // Ellipsis cells resolve against content width now, so show it all.
+  .hf-crud-table .hf-cell-oneline {
+    overflow: visible;
+  }
+
+  // Badges, the Status switch and the row menu stay side by side in their
+  // own cell rather than overlapping.
+  .hf-crud-table .form-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // Detail dialogs hold plain `table.table`s (Bookings sessions, Payments,
+  // Reviews); let the body scroll them instead of overflowing the dialog.
+  .modal-body {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-body > .table th,
+  .modal-body > .table td {
+    white-space: nowrap;
+  }
+
+  // Pagination strip: count and Previous/Next wrap onto two lines on narrow
+  // screens instead of squeezing.
+  .hf-crud-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // Breadcrumb trail under the page title wraps rather than overflowing.
+  .page-title .breadcrumb {
+    flex-wrap: wrap;
+  }
+}

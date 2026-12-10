@@ -33,7 +33,7 @@ export type ApiResult<T> =
 // browser stays same-origin -- the API has no CORS configured. Override with
 // VITE_API_BASE_URL when the panel is served from a different origin than the
 // API, which also requires the backend to allow it.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 const ACCESS_KEY = 'hf_admin_access_token';
 const REFRESH_KEY = 'hf_admin_refresh_token';
@@ -92,7 +92,7 @@ async function rotateRefreshToken(): Promise<boolean> {
   }
 }
 
-function refreshOnce(): Promise<boolean> {
+export function refreshOnce(): Promise<boolean> {
   refreshInFlight ??= rotateRefreshToken().finally(() => {
     refreshInFlight = null;
   });

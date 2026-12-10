@@ -1,0 +1,40 @@
+// Catalog → Mandatory Questions. Three things no shared class covers: a
+// sortable header that still looks like Cuba's `th`, the red error row
+// (`.txt-danger` resolves to nothing here, see crud-dialog.scss), and the
+// options editor's removable tags.
+
+.hf-sort-head {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hf-cell-error {
+  color: $danger-color;
+}
+
+.hf-option-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hf-option-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+
+  button {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+}

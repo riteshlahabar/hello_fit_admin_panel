@@ -144,6 +144,14 @@ export const MENUITEMS: MenuGroup[] = [
         path: '/catalog/services',
         active: false,
       },
+      {
+        // The customer's mandatory questionnaire (client docx, 10-12-2026).
+        title: 'Mandatory Questions',
+        icon: 'faq',
+        type: 'link',
+        path: '/catalog/mandatory-questions',
+        active: false,
+      },
     ],
   },
   {
