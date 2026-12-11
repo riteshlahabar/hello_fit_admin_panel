@@ -2,7 +2,6 @@
 // ticked = the question does not narrow the trainer list. The first box
 // carries the field's id so focusFirst can scroll to it.
 
-import { Input, Label } from 'reactstrap';
 import { EXPERIENCE_TIERS } from '../../Services/experienceTiers';
 
 interface Props {
@@ -22,17 +21,19 @@ const TierCheckboxes = ({ value, error, onChange }: Props) => {
 
   return (
     <>
-      <div className='d-flex flex-wrap gap-3 mt-1'>
-        {EXPERIENCE_TIERS.map((t, i) => (
-          <div className='form-check' key={t.key}>
-            <Input type='checkbox' className='form-check-input'
-              id={i === 0 ? 'q-allowedExperienceOptions' : `q-tier-${t.key}`}
-              checked={value.includes(t.key)} invalid={Boolean(error)}
-              onChange={(e) => toggle(t.key, e.target.checked)} />
-            <Label className='form-check-label'
-              for={i === 0 ? 'q-allowedExperienceOptions' : `q-tier-${t.key}`}>{t.label}</Label>
-          </div>
-        ))}
+      {/* The theme's `checkbox checkbox-primary` (as on Roles): the bare
+          `form-check-input` is styled transparent there, so its tick vanished. */}
+      <div className='m-checkbox-inline d-flex flex-wrap gap-3 mt-1'>
+        {EXPERIENCE_TIERS.map((t, i) => {
+          const id = i === 0 ? 'q-allowedExperienceOptions' : `q-tier-${t.key}`;
+          return (
+            <div className='checkbox checkbox-primary' key={t.key}>
+              <input id={id} type='checkbox' checked={value.includes(t.key)}
+                onChange={(e) => toggle(t.key, e.target.checked)} />
+              <label htmlFor={id}>{t.label}</label>
+            </div>
+          );
+        })}
       </div>
       <span className='f-light f-12'>
         A &lsquo;Yes&rsquo; shows only trainers of the ticked tiers. None ticked = all trainers.
