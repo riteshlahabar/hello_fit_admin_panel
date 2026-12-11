@@ -18,11 +18,11 @@ export interface QuestionForm {
   stage: QuestionStage | '';
   answerType: AnswerType | '';
   options: string[];
-  restrictsTrainers: boolean;
+  allowedExperienceOptions: string[];
   isActive: boolean;
 }
 
-export type QuestionField = 'question' | 'stage' | 'answerType' | 'options' | 'restrictsTrainers';
+export type QuestionField = 'question' | 'stage' | 'answerType' | 'options' | 'allowedExperienceOptions';
 export type QuestionErrors = Partial<Record<QuestionField, string>>;
 
 /** Field order on screen -- the first offender in this order gets the focus. */
@@ -31,7 +31,7 @@ export const FIELD_ORDER: QuestionField[] = [
   'stage',
   'answerType',
   'options',
-  'restrictsTrainers',
+  'allowedExperienceOptions',
 ];
 
 export const QUESTION_MAX = 1000;
@@ -43,7 +43,7 @@ export const emptyForm = (): QuestionForm => ({
   stage: '',
   answerType: '',
   options: [],
-  restrictsTrainers: false,
+  allowedExperienceOptions: [],
   isActive: true,
 });
 
@@ -52,7 +52,7 @@ export const formFromQuestion = (q: Question): QuestionForm => ({
   stage: q.stage,
   answerType: q.answerType,
   options: [...(q.options ?? [])],
-  restrictsTrainers: q.restrictsTrainers,
+  allowedExperienceOptions: [...(q.allowedExperienceOptions ?? [])],
   isActive: q.isActive,
 });
 
@@ -77,7 +77,7 @@ export function toBody(form: QuestionForm): QuestionBody {
     stage: form.stage as QuestionStage,
     answerType,
     ...(answerType === 'MULTI_CHOICE' ? { options: form.options } : {}),
-    restrictsTrainers: canRestrict(form.stage, answerType) && form.restrictsTrainers,
+    allowedExperienceOptions: canRestrict(form.stage, answerType) ? form.allowedExperienceOptions : [],
     isActive: form.isActive,
   };
 }
@@ -92,7 +92,7 @@ export function toBody(form: QuestionForm): QuestionBody {
 
 function fieldOf(message: string): QuestionField | undefined {
   const lower = message.toLowerCase();
-  if (lower.startsWith('restrictstrainers') || lower.includes('restrict')) return 'restrictsTrainers';
+  if (lower.startsWith('allowedexperienceoptions') || lower.includes('tier')) return 'allowedExperienceOptions';
   if (lower.startsWith('question')) return 'question';
   if (lower.startsWith('stage')) return 'stage';
   if (lower.startsWith('answertype')) return 'answerType';

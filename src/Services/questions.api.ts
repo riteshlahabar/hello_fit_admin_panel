@@ -24,8 +24,8 @@ export interface Question {
   answerType: AnswerType;
   /** MULTI_CHOICE only, at least two. Empty for every other type. */
   options: string[];
-  /** A "Yes" narrows the trainer list to Tier 3 & 4. */
-  restrictsTrainers: boolean;
+  /** Tier keys a "Yes" narrows the trainer list to. Empty = no restriction. */
+  allowedExperienceOptions: string[];
   sortOrder: number;
   isActive: boolean;
   createdAt: string;
@@ -38,7 +38,7 @@ export interface QuestionBody {
   stage: QuestionStage;
   answerType: AnswerType;
   options?: string[];
-  restrictsTrainers: boolean;
+  allowedExperienceOptions: string[];
   isActive: boolean;
 }
 
@@ -73,7 +73,7 @@ export const hasYes = (type: AnswerType | ''): boolean =>
   type === 'YES_NO' || type === 'YES_NO_DETAILS';
 
 /**
- * Restricts trainers is allowed only before the trainer list is shown, on a
+ * Tier restriction (allowedExperienceOptions) is allowed only before the trainer list is shown, on a
  * Yes/No question -- after booking the trainer is already chosen (client,
  * 10-12-2026). The API refuses it anywhere else, naming the field.
  */

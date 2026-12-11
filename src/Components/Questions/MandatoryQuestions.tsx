@@ -2,7 +2,7 @@
 // 10-12-2026). The admin keeps one common questionnaire for every service:
 // BEFORE_TRAINER questions are asked before the customer sees trainers,
 // AFTER_BOOKING ones once the booking is made. A "Yes" to a question that
-// restricts trainers narrows the list to Tier 3 & 4.
+// carries tiers narrows the list to those experience tiers.
 //
 // Not a CrudPage: that engine has no options-list field, no per-field server
 // errors and no move rows. Same markup and classes, so it reads the same.

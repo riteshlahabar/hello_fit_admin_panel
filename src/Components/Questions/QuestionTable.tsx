@@ -10,6 +10,7 @@ import {
   type Question,
   type QuestionSort,
 } from '../../Services/questions.api';
+import { tierLabels } from '../../Services/experienceTiers';
 
 interface Props {
   rows: Question[];
@@ -27,13 +28,12 @@ interface Props {
 
 const COLUMNS: { header: string; width?: string; sort?: QuestionSort }[] = [
   { header: '#', width: '6%', sort: 'sortOrder' },
-  { header: 'Question', width: '28%', sort: 'question' },
-  { header: 'Stage', width: '10%' },
-  { header: 'Answer type', width: '11%' },
-  { header: 'Options', width: '14%' },
-  { header: 'Restricts trainers', width: '10%' },
-  { header: 'Active', width: '7%' },
-  { header: 'Updated', width: '14%' },
+  { header: 'Question', width: '32%', sort: 'question' },
+  { header: 'Stage', width: '11%' },
+  { header: 'Answer type', width: '12%' },
+  { header: 'Tiers shown', width: '15%' },
+  { header: 'Active', width: '8%' },
+  { header: 'Updated', width: '13%' },
 ];
 
 /** `dd-mm-yyyy HH:mm:ss` from the API, shown to the minute. */
@@ -74,11 +74,12 @@ const QuestionTable = (p: Props) => {
                 <td className='hf-cell-oneline' title={r.question}>{r.question}</td>
                 <td>{STAGE_LABEL[r.stage]}</td>
                 <td>{ANSWER_LABEL[r.answerType]}</td>
-                <td className='hf-cell-oneline' title={r.options.join(', ')}>
-                  {r.options.length ? r.options.join(', ') : '—'}
-                </td>
                 <td>
-                  {r.restrictsTrainers ? <StatusBadge tone='light-warning'>Tier 3/4 only</StatusBadge> : '—'}
+                  {r.allowedExperienceOptions?.length
+                    ? tierLabels(r.allowedExperienceOptions).map((l) => (
+                        <StatusBadge key={l} tone='light-info'>{l}</StatusBadge>
+                      ))
+                    : '—'}
                 </td>
                 <td>
                   <StatusBadge tone={r.isActive ? 'light-success' : 'light-secondary'}>

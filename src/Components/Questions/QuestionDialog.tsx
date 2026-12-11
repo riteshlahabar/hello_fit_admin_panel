@@ -16,6 +16,7 @@ import {
   type Question,
 } from '../../Services/questions.api';
 import OptionsEditor from './OptionsEditor';
+import TierCheckboxes from './TierCheckboxes';
 import {
   QUESTION_MAX,
   emptyForm,
@@ -46,7 +47,12 @@ const QuestionDialog = ({ editing, onClose, onSaved }: Props) => {
   const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm((f) => {
+      const next = { ...f, [key]: value };
+      // Tiers only apply where they can: drop them once stage/type rules them out.
+      if (!canRestrict(next.stage, next.answerType)) next.allowedExperienceOptions = [];
+      return next;
+    });
     setErrors((e) => ({ ...e, [key as QuestionField]: undefined }));
   };
 
@@ -123,15 +129,11 @@ const QuestionDialog = ({ editing, onClose, onSaved }: Props) => {
               </FormGroup>
             ) : null}
             {canRestrict(form.stage, form.answerType) ? (
-              <FormGroup className='col-md-6'>
-                <div className='form-check form-switch mt-2'>
-                  <Input type='checkbox' className='form-check-input' id='q-restrictsTrainers'
-                    checked={form.restrictsTrainers}
-                    onChange={(e) => set('restrictsTrainers', e.target.checked)} />
-                  <Label className='form-check-label' for='q-restrictsTrainers'>Restricts trainers</Label>
-                </div>
-                <span className='f-light f-12'>A &lsquo;Yes&rsquo; answer shows only Tier 3 &amp; 4 trainers</span>
-                {err('restrictsTrainers')}
+              <FormGroup className='col-md-12'>
+                <Label for='q-allowedExperienceOptions'>Tiers shown on Yes</Label>
+                <TierCheckboxes value={form.allowedExperienceOptions}
+                  error={errors.allowedExperienceOptions}
+                  onChange={(next) => set('allowedExperienceOptions', next)} />
               </FormGroup>
             ) : null}
             <FormGroup className='col-md-6'>
