@@ -24,6 +24,7 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import { currentSession } from './currentSession';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
 import {
@@ -64,12 +65,11 @@ const PAYMENT_TONE: Record<PaymentStatus, BadgeTone> = {
 const labelOf = (value: string, from: { value: string; label: string }[]) =>
   from.find((o) => o.value === value)?.label ?? value;
 
-/**
- * A package booking has many sessions. The row shows the first, and says how
- * many more there are rather than growing to fit them — the detail dialog is
- * where the full list belongs.
+/*
+ * A package booking has many sessions. The row shows the current one
+ * (`currentSession`) and says how many more there are rather than growing to
+ * fit them — the detail dialog is where the full list belongs.
  */
-const firstSession = (b: Booking) => b.sessions?.[0];
 
 const columns: ColumnDef<Booking>[] = [
   { header: 'Code', cell: (r) => r.code },
@@ -84,13 +84,13 @@ const columns: ColumnDef<Booking>[] = [
   },
   {
     header: 'Trainer',
-    cell: (r) => firstSession(r)?.instructor?.name ?? 'Unassigned',
+    cell: (r) => currentSession(r)?.instructor?.name ?? 'Unassigned',
   },
   { header: 'Service', cell: (r) => r.service?.name ?? '—' },
   {
     header: 'Date & time',
     cell: (r) => {
-      const s = firstSession(r);
+      const s = currentSession(r);
       if (!s) return '—';
       const extra = r.sessions.length - 1;
       return (
@@ -111,7 +111,7 @@ const columns: ColumnDef<Booking>[] = [
   {
     header: 'Status',
     cell: (r) => {
-      const s = firstSession(r);
+      const s = currentSession(r);
       return s ? (
         <StatusBadge tone={STATUS_TONE[s.status]}>
           {labelOf(s.status, STATUS_OPTIONS)}
