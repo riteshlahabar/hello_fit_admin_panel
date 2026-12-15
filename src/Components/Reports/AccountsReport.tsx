@@ -6,6 +6,7 @@
 
 import { useCallback } from 'react';
 import ReportTable from './ReportTable';
+import { ddMmYyyy } from '../../Services/date';
 import { useReport } from './useReport';
 import { reportsApi, type RangeQuery } from '../../Services/reports.api';
 
@@ -41,7 +42,7 @@ const AccountsReport = ({ range }: { range: RangeQuery }) => {
   return (
     <ReportTable
       title='Customers and trainers'
-      subtitle={data ? `New accounts counted ${data.range.from} to ${data.range.to}` : undefined}
+      subtitle={data ? `New accounts counted ${ddMmYyyy(data.range.from)} to ${ddMmYyyy(data.range.to)}` : undefined}
       headers={['Metric', 'Total now', 'New in range']}
       loading={loading}
       error={error}>

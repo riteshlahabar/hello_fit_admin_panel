@@ -8,6 +8,7 @@
 
 import { useCallback } from 'react';
 import ReportTable from './ReportTable';
+import { ddMmYyyy } from '../../Services/date';
 import { useReport } from './useReport';
 import {
   humanStatus,
@@ -24,7 +25,7 @@ const StatusReport = ({ range }: { range: RangeQuery }) => {
       title='Booking status totals'
       subtitle={
         data
-          ? `Sessions scheduled ${data.range.from} to ${data.range.to} · ${data.total} in total`
+          ? `Sessions scheduled ${ddMmYyyy(data.range.from)} to ${ddMmYyyy(data.range.to)} · ${data.total} in total`
           : undefined
       }
       headers={['Status', 'Sessions', 'Share']}

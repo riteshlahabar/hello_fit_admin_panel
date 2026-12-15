@@ -28,6 +28,7 @@ import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
+import { ddMmYyyyHhMmSs } from '../../Services/date';
 import { customersApi, type Customer } from '../../Services/customers.api';
 import type { UserStatus } from '../../Services/admins.api';
 
@@ -74,7 +75,7 @@ const columns: ColumnDef<Customer>[] = [
     header: 'Last login',
     cell: (r) =>
       r.user.lastLoginAt
-        ? new Date(r.user.lastLoginAt).toLocaleString()
+        ? ddMmYyyyHhMmSs(r.user.lastLoginAt)
         : 'Never',
   },
 ];

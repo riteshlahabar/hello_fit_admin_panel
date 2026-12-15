@@ -7,6 +7,7 @@
 
 import { useCallback } from 'react';
 import ReportTable from './ReportTable';
+import { ddMmYyyy } from '../../Services/date';
 import { useReport } from './useReport';
 import StatusBadge from '../Common/StatusBadge';
 import type { BadgeTone } from '../Common/StatusBadge';
@@ -33,7 +34,7 @@ const PaymentsReport = ({ range }: { range: RangeQuery }) => {
   return (
     <ReportTable
       title='Payments'
-      subtitle={data ? `${data.range.from} to ${data.range.to}` : undefined}
+      subtitle={data ? `${ddMmYyyy(data.range.from)} to ${ddMmYyyy(data.range.to)}` : undefined}
       headers={['Gateway state', 'Transactions', 'Amount']}
       loading={loading}
       error={error}

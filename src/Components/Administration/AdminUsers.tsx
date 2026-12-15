@@ -17,6 +17,7 @@
 // this screen does not try to predict it.
 
 import { Fragment, useCallback, useState } from 'react';
+import { ddMmYyyyHhMmSs } from '../../Services/date';
 import {
   Button,
   Form,
@@ -81,7 +82,7 @@ const columns: ColumnDef<AdminUser>[] = [
   {
     header: 'Last login',
     cell: (r) =>
-      r.lastLoginAt ? new Date(r.lastLoginAt).toLocaleString() : 'Never',
+      r.lastLoginAt ? ddMmYyyyHhMmSs(r.lastLoginAt) : 'Never',
   },
 ];
 

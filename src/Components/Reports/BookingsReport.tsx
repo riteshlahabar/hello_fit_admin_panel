@@ -7,6 +7,7 @@
 import { useCallback } from 'react';
 import ReportTable from './ReportTable';
 import { useReport } from './useReport';
+import { ddMmYyyy } from '../../Services/date';
 import { reportsApi, rupees, type RangeQuery } from '../../Services/reports.api';
 
 const BookingsReport = ({ range }: { range: RangeQuery }) => {
@@ -17,7 +18,7 @@ const BookingsReport = ({ range }: { range: RangeQuery }) => {
     <ReportTable
       title='Bookings'
       subtitle={
-        data ? `${data.range.from} to ${data.range.to} · ${data.range.days} days` : undefined
+        data ? `${ddMmYyyy(data.range.from)} to ${ddMmYyyy(data.range.to)} · ${data.range.days} days` : undefined
       }
       headers={['Date', 'Bookings', 'Sessions', 'Gross', 'Discount', 'Net']}
       loading={loading}
@@ -37,7 +38,7 @@ const BookingsReport = ({ range }: { range: RangeQuery }) => {
       {(data?.rows ?? []).map((row) => (
         // A zero day is dimmed rather than hidden — present, but not noise.
         <tr key={row.date} className={row.bookings === 0 ? 'f-light' : undefined}>
-          <td>{row.date}</td>
+          <td>{ddMmYyyy(row.date)}</td>
           <td>{row.bookings}</td>
           <td>{row.sessions}</td>
           <td>{rupees(row.gross)}</td>

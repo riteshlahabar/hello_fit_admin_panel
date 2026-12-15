@@ -28,7 +28,7 @@ import {
   dashboardApi,
   type DashboardSummary,
 } from '../../../Services/dashboard.api';
-import { istDayInput } from '../../../Services/date';
+import { ddMmYyyy, istDayInput } from '../../../Services/date';
 
 /**
  * Today in **Asia/Kolkata**, which is the day the API counts too. It read the
@@ -212,7 +212,7 @@ const Dashboard = () => {
                   <H5>
                     {loading
                       ? 'Loading…'
-                      : `Bookings and sessions · ${summary?.date ?? date}`}
+                      : `Bookings and sessions · ${ddMmYyyy(summary?.date ?? date)}`}
                   </H5>
                   <Input
                     type='date'
