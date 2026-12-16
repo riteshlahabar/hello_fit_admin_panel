@@ -75,8 +75,7 @@ export const bookingsApi = {
   get: (id: string) => api.get<Record<string, unknown>>(`${BASE}/${id}`),
 
   /** `bookings:delete`, Super Admin by default. Refused while a session is open or money is pending. */
-  remove: (id: string, reason: string) =>
-    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
+  remove: (id: string) => api.delete<{ id: string }>(`${BASE}/${id}`),
 
   /** `bookings:edit`. Cancels every session not already finished. */
   cancel: (id: string, reason: string) =>

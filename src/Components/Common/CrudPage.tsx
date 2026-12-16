@@ -146,7 +146,7 @@ export interface CrudPageProps<T extends { id: string }> {
   ) => Promise<{ ok: boolean; error?: { message: string } }>;
   /**
    * Omitted where the API has no delete route, and on Customers, Trainers and
-   * Bookings, whose delete needs a reason (`DeleteButton`).
+   * Bookings, whose delete shows its own dialog (`DeleteButton`).
    */
   remove?: (
     id: string,
@@ -184,6 +184,8 @@ export interface CrudPageProps<T extends { id: string }> {
    * `rowActions` sits under Edit.
    */
   rowView?: (row: T) => ReactNode;
+  /** Width of the Actions column, when it holds more than one icon. */
+  actionsWidth?: string;
   /** A row that takes no action at all — a deleted customer, for one. */
   rowLocked?: (row: T) => boolean;
 }
@@ -248,6 +250,7 @@ const CrudPage = <T extends { id: string }>({
   canDelete,
   rowActions,
   rowView,
+  actionsWidth = '72px',
   rowLocked,
 }: CrudPageProps<T>) => {
   const [rows, setRows] = useState<T[]>([]);
@@ -452,7 +455,7 @@ const CrudPage = <T extends { id: string }>({
                           {c.header}
                         </th>
                       ))}
-                      <th scope='col' style={{ width: '72px' }}>
+                      <th scope='col' style={{ width: actionsWidth }}>
                         Actions
                       </th>
                     </tr>

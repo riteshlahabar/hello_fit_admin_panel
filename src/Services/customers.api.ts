@@ -81,8 +81,7 @@ export const customersApi = {
     api.patch<Customer>(`${BASE}/${id}`, body),
 
   /** `customers:delete`, Super Admin by default. Refused while a booking or money holds it. */
-  remove: (id: string, reason: string) =>
-    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
+  remove: (id: string) => api.delete<{ id: string }>(`${BASE}/${id}`),
 
   /** `customers:approve`. Suspending revokes their app sessions. */
   changeStatus: (id: string, body: { status: UserStatus; reason: string }) =>

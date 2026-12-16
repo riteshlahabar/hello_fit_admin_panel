@@ -1,4 +1,4 @@
-// Delete with a mandatory reason, for Customers, Trainers and Bookings
+// Delete with a confirmation, for Customers, Trainers and Bookings
 // (client, 16-12-2026). The API refuses while something still holds the row
 // ("First delete the bookings…") and that message is shown inside the dialog.
 //
@@ -9,9 +9,6 @@ import { Trash2 } from 'react-feather';
 import {
   Button,
   Form,
-  FormFeedback,
-  Input,
-  Label,
   Modal,
   ModalBody,
 } from 'reactstrap';
@@ -27,7 +24,7 @@ interface DeleteButtonProps {
   /** Which one, as the admin knows it: name and mobile, or booking code. */
   name: string;
   permission: string;
-  remove: (id: string, reason: string) => Promise<ApiResult<unknown>>;
+  remove: (id: string) => Promise<ApiResult<unknown>>;
   onDone: () => void;
   /** A bare icon in the Action column, instead of a row-menu item. */
   icon?: boolean;
@@ -44,33 +41,21 @@ const DeleteButton = ({
 }: DeleteButtonProps) => {
   const { can } = useContext(AuthContext);
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [reasonError, setReasonError] = useState('');
   const [refusal, setRefusal] = useState('');
   const [saving, setSaving] = useState(false);
 
   if (!can(permission)) return null;
 
   const toggle = () => {
-    setReason('');
-    setReasonError('');
     setRefusal('');
     setOpen((was) => !was);
   };
 
-  const inputId = `delete-${id}`;
-
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setRefusal('');
-    if (reason.trim().length < 3) {
-      setReasonError('Enter a reason of at least 3 characters');
-      document.getElementById(inputId)?.focus();
-      return;
-    }
-
     setSaving(true);
-    const result = await remove(id, reason.trim());
+    const result = await remove(id);
     setSaving(false);
 
     if (result.ok) {
@@ -98,7 +83,6 @@ const DeleteButton = ({
           Delete
         </Btn>
       )}
-      {/* Static: a stray click outside must not throw away a typed reason. */}
       <Modal
         className='fade show'
         backdrop='static'
@@ -124,24 +108,6 @@ const DeleteButton = ({
                 {refusal}
               </div>
             ) : null}
-            <div className='mb-3'>
-              <Label for={inputId}>
-                Reason <span className='hf-required'>*</span>
-              </Label>
-              <Input
-                type='textarea'
-                id={inputId}
-                rows={3}
-                maxLength={500}
-                value={reason}
-                invalid={reasonError !== ''}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                  setReasonError('');
-                }}
-              />
-              <FormFeedback>{reasonError}</FormFeedback>
-            </div>
             <Btn attrBtn={{ color: 'danger', type: 'submit', disabled: saving }}>
               {saving ? 'Deleting…' : 'Delete'}
             </Btn>

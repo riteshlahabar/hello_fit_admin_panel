@@ -103,8 +103,7 @@ export const instructorsApi = {
     api.patch<Instructor>(`${BASE}/${id}`, instructorBody(body)),
 
   /** `instructors:delete`, Super Admin by default. Refused while a booking or money holds it. */
-  remove: (id: string, reason: string) =>
-    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
+  remove: (id: string) => api.delete<{ id: string }>(`${BASE}/${id}`),
 
   /** `instructors:approve`. Reports how many sessions need reassigning. */
   changeStatus: (

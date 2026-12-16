@@ -60,6 +60,7 @@ const Instructors = () => {
       canCreate={false}
       hasActiveFlag={false}
       reloadKey={deletions}
+      actionsWidth='112px'
       rowView={(row) => (
         <div className='d-inline-flex gap-1'>
           <TrainerViewLink id={row.id} name={row.name || row.user.mobile} />
