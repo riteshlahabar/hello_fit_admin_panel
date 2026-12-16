@@ -145,9 +145,8 @@ export interface CrudPageProps<T extends { id: string }> {
     body: Record<string, unknown>,
   ) => Promise<{ ok: boolean; error?: { message: string } }>;
   /**
-   * Omitted where the API has no delete route. Customers are removed through
-   * the data-deletion request (spec 10.3) and teachers are blacklisted rather
-   * than deleted, so neither screen passes one.
+   * Omitted where the API has no delete route, and on Customers, Trainers and
+   * Bookings, whose delete needs a reason (`DeleteButton`).
    */
   remove?: (
     id: string,
@@ -185,6 +184,8 @@ export interface CrudPageProps<T extends { id: string }> {
    * `rowActions` sits under Edit.
    */
   rowView?: (row: T) => ReactNode;
+  /** A row that takes no action at all — a deleted customer, for one. */
+  rowLocked?: (row: T) => boolean;
 }
 
 type FormState = FormValues;
@@ -247,6 +248,7 @@ const CrudPage = <T extends { id: string }>({
   canDelete,
   rowActions,
   rowView,
+  rowLocked,
 }: CrudPageProps<T>) => {
   const [rows, setRows] = useState<T[]>([]);
   const [meta, setMeta] = useState<PageMeta>({
@@ -497,7 +499,9 @@ const CrudPage = <T extends { id: string }>({
                                 menu: Trainers is that case since 26-11-2026,
                                 and a dots menu holding one item is a click
                                 spent on nothing. */}
-                            {rowView &&
+                            {rowLocked?.(row) ? (
+                              '—'
+                            ) : rowView &&
                             !update &&
                             !rowActions &&
                             !(remove && (!canDelete || canDelete(row))) ? (

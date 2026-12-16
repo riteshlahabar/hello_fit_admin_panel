@@ -3,7 +3,7 @@
 //
 // This is the recruitment pipeline, not a CRUD table. A teacher creates their
 // own record by applying from the app (`POST /app/instructor/apply`), so there
-// is **no create route** and **no delete route** here; what ops does is move
+// is **no create route** here; what ops does is move
 // an applicant along the stages, verify their documents, set the scheduling
 // numbers and — once approved — suspend or blacklist.
 //
@@ -101,6 +101,10 @@ export const instructorsApi = {
    */
   update: (id: string, body: Record<string, unknown>) =>
     api.patch<Instructor>(`${BASE}/${id}`, instructorBody(body)),
+
+  /** `instructors:delete`, Super Admin by default. Refused while a booking or money holds it. */
+  remove: (id: string, reason: string) =>
+    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
 
   /** `instructors:approve`. Reports how many sessions need reassigning. */
   changeStatus: (

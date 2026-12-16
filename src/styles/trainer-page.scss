@@ -24,6 +24,19 @@
   }
 }
 
+// The trash icon beside it. A real button, so the browser's box comes off.
+.hf-row-delete {
+  padding: 0;
+  border: 0;
+  background: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba($danger-color, 0.1);
+    color: $danger-color;
+  }
+}
+
 // Cards, not table rows: the image is what the reviewer is judging, and a
 // thumbnail in a cell is 40px of nothing.
 .hf-doc-grid {

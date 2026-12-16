@@ -1,13 +1,11 @@
 // Typed calls for /admin/customers/*, matching the NestJS DTOs in
 // hello_fit_backend/src/modules/customer/dto/admin-customer.dto.ts.
 //
-// Two absences in the API shape the screen:
+// One absence in the API shapes the screen:
 //
 //   - **There is no create route.** A customer account is made by OTP signup
 //     (`auth.verifyLoginOtp` writes the profile on first login), so an admin
 //     "adding" one would mint an account whose owner cannot sign into it.
-//   - **There is no delete route.** Removal is the deletion-request workflow
-//     (spec 10.3) with retention rules a table action must not shortcut.
 //
 // And two things that look like one action but are not. **Suspend** writes
 // `User.status` and revokes the refresh tokens — the login stops working.
@@ -81,6 +79,10 @@ export const customersApi = {
   /** `customers:edit`. Name, gender, dob, goal and health notes only. */
   update: (id: string, body: Record<string, unknown>) =>
     api.patch<Customer>(`${BASE}/${id}`, body),
+
+  /** `customers:delete`, Super Admin by default. Refused while a booking or money holds it. */
+  remove: (id: string, reason: string) =>
+    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
 
   /** `customers:approve`. Suspending revokes their app sessions. */
   changeStatus: (id: string, body: { status: UserStatus; reason: string }) =>

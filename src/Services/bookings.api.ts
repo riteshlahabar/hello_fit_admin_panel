@@ -6,8 +6,8 @@
 // acceptance-rejection-cancellation record (the status history on the detail
 // response), permitted status actions, and detail for support.
 //
-// No create and no update. A booking is made by the customer; an admin's only
-// permitted action here is cancelling, and **cancelling does not refund** —
+// No create and no update. A booking is made by the customer; an admin may
+// cancel one, or delete one that is finished (client, 16-12-2026), and **cancelling does not refund** —
 // refunds are their own module with their own policy slabs and audit.
 
 import { api } from './api';
@@ -73,6 +73,10 @@ export const bookingsApi = {
 
   /** Adds sessions, payments, the address and the full status history. */
   get: (id: string) => api.get<Record<string, unknown>>(`${BASE}/${id}`),
+
+  /** `bookings:delete`, Super Admin by default. Refused while a session is open or money is pending. */
+  remove: (id: string, reason: string) =>
+    api.delete<{ id: string }>(`${BASE}/${id}`, { reason }),
 
   /** `bookings:edit`. Cancels every session not already finished. */
   cancel: (id: string, reason: string) =>

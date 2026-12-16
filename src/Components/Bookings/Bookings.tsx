@@ -5,9 +5,10 @@
 //
 // No Add and no Edit dialog: a booking is created by the customer, and 6.6
 // gives the administrator "permitted administrative status actions", not a
-// form over the booking's fields. The two row actions are **View** (the
-// support file — sessions, payments and the status history 6.6 asks for) and
-// **Cancel**.
+// form over the booking's fields. The row actions are **View** (the support
+// file — sessions, payments and the status history 6.6 asks for), **Cancel**,
+// and **Delete** (client, 16-12-2026), which is refused while a session is
+// open, so an open booking is cancelled first.
 //
 // **Cancelling does not refund.** It cancels every session not already
 // finished and writes the reason to `booking_status_history`. A refund is its
@@ -24,6 +25,7 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import DeleteButton from '../Common/DeleteButton';
 import { currentSession } from './currentSession';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
@@ -403,6 +405,14 @@ const Bookings = () => {
         <Fragment>
           <ViewModal booking={row} />
           <CancelModal booking={row} onDone={refresh} />
+          <DeleteButton
+            id={row.id}
+            what='booking'
+            name={[row.code, row.customer?.name].filter(Boolean).join(' · ')}
+            permission='bookings:delete'
+            remove={bookingsApi.remove}
+            onDone={refresh}
+          />
         </Fragment>
       )}
       toolbar={

@@ -3,11 +3,10 @@
 //
 // On ../Common/CrudPage, like every other menu.
 //
-// No Add and no delete, because the API has neither route: a teacher applies
-// from the app, and one who should not be working is blacklisted rather than
-// deleted — their sessions, earnings and reviews have to survive.
+// No Add: a teacher applies from the app. Delete (client, 16-12-2026) is a soft
+// delete, so their earnings and reviews survive it.
 //
-// **The row has one action: View** (client, 26-11-2026). Documents, Edit and
+// **The row has two icons: View** (client, 26-11-2026) **and Delete.** Documents, Edit and
 // Stage were three dialogs here until that day; all three are now sections of
 // the review page at `/management/instructors/:id`, so the dots menu would
 // hold a single item and `CrudPage` renders the icon on its own instead.
@@ -25,6 +24,7 @@ import { Input } from 'reactstrap';
 import columns from './instructorColumns';
 import TrainerViewLink from './TrainerViewLink';
 import CrudPage from '../Common/CrudPage';
+import DeleteButton from '../Common/DeleteButton';
 import {
   instructorsApi,
   ONBOARDING_STAGES,
@@ -34,6 +34,7 @@ import {
 
 const Instructors = () => {
   const [stage, setStage] = useState('');
+  const [deletions, setDeletions] = useState(0);
 
   // No "show deleted" flag on this list, so CrudPage's switch is off. The API
   // also filters on `kycStatus` and `status`; the client asked for neither as
@@ -58,8 +59,20 @@ const Instructors = () => {
       load={load}
       canCreate={false}
       hasActiveFlag={false}
+      reloadKey={deletions}
       rowView={(row) => (
-        <TrainerViewLink id={row.id} name={row.name || row.user.mobile} />
+        <div className='d-inline-flex gap-1'>
+          <TrainerViewLink id={row.id} name={row.name || row.user.mobile} />
+          <DeleteButton
+            icon
+            id={row.id}
+            what='trainer'
+            name={[row.name, row.user.mobile].filter(Boolean).join(' · ')}
+            permission='instructors:delete'
+            remove={instructorsApi.remove}
+            onDone={() => setDeletions((n) => n + 1)}
+          />
+        </div>
       )}
       toolbar={
         <Input

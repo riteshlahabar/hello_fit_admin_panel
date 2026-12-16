@@ -3,10 +3,9 @@
 // On Cuba's HoverableRows table and ModalTag dialog, the same shapes the
 // masters and Administration screens use (../Common/CrudPage).
 //
-// No Add button and no delete button, because the API has neither route: a
-// customer account is created by OTP signup, and removal is the data-deletion
-// request (spec 10.3). What this screen does is find them, correct the
-// profile, and suspend the login.
+// No Add button: a customer account is created by OTP signup. What this screen
+// does is find them, correct the profile, suspend the login, and delete the
+// account (client, 16-12-2026).
 //
 // **The blacklist is not on this screen** — client instruction, 10 Nov 2026.
 // `POST /admin/customers/:id/block` exists and is tested; nothing in the panel
@@ -26,6 +25,7 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import DeleteButton from '../Common/DeleteButton';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
 import { ddMmYyyyHhMmSs } from '../../Services/date';
@@ -55,7 +55,8 @@ const columns: ColumnDef<Customer>[] = [
     header: 'Mobile',
     cell: (r) => (
       <div>
-        <div>{r.user.mobile}</div>
+        {/* A deleted account's number is released for re-use. */}
+        <div>{r.deletedAt ? '—' : r.user.mobile}</div>
         {r.user.email ? (
           <span className='f-light f-12'>{r.user.email}</span>
         ) : null}
@@ -233,9 +234,20 @@ const Customers = () => {
       load={load}
       update={customersApi.update}
       canCreate={false}
+      rowLocked={(row) => row.deletedAt !== null}
       inactiveLabel='Show removed'
       rowActions={(row, refresh) => (
-        <StatusModal customer={row} onDone={refresh} />
+        <Fragment>
+          <StatusModal customer={row} onDone={refresh} />
+          <DeleteButton
+            id={row.id}
+            what='customer'
+            name={[row.name, row.user.mobile].filter(Boolean).join(' · ')}
+            permission='customers:delete'
+            remove={customersApi.remove}
+            onDone={refresh}
+          />
+        </Fragment>
       )}
       toolbar={
         <Fragment>

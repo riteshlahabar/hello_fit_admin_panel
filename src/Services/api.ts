@@ -205,8 +205,8 @@ export const api = {
     send<T>(path, { method: 'PATCH', body, signal }),
   put: <T>(path: string, body?: unknown, signal?: AbortSignal) =>
     send<T>(path, { method: 'PUT', body, signal }),
-  delete: <T>(path: string, signal?: AbortSignal) =>
-    send<T>(path, { method: 'DELETE', signal }),
+  delete: <T>(path: string, body?: unknown, signal?: AbortSignal) =>
+    send<T>(path, { method: 'DELETE', body, signal }),
   /** POST a file. Same bearer, same refresh-on-401, same envelope. */
   upload: <T>(path: string, form: FormData, signal?: AbortSignal) =>
     send<T>(path, { method: 'POST', form, signal }),
