@@ -34,6 +34,7 @@ import {
   serviceOptions,
 } from './package.catalogue';
 import type { PackageCatalogue } from './package.catalogue';
+import { iconOptions } from './package.icons';
 
 const WEEKDAYS: FieldOption[] = [
   { value: '0', label: 'Sun' },
@@ -59,7 +60,8 @@ export function packageFields(
       // clears it and the card falls back to its own mark.
       name: 'icon',
       label: 'Icon / symbol',
-      placeholder: '🔥',
+      type: 'icon',
+      options: (_form, row) => iconOptions(row?.icon),
       readValue: (row) => row.icon ?? '',
     },
     {

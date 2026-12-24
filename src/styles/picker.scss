@@ -88,3 +88,47 @@ body.dark-only .hf-picker-list {
   color: $danger-color;
   font-size: 12px;
 }
+
+.hf-picker-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.hf-picker-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 4px;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  button {
+    height: 38px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+
+    &:hover,
+    &:focus-visible {
+      background-color: rgba($primary-color, 0.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba($primary-color, 0.35);
+    }
+
+    &[aria-selected='true'] {
+      border-color: var(--theme-deafult);
+      background-color: rgba($primary-color, 0.1);
+    }
+  }
+
+  .hf-picker-no-icon {
+    grid-column: 1 / -1;
+    height: 32px;
+    font-size: 13px;
+    text-align: left;
+  }
+}

@@ -45,6 +45,7 @@ import { toast } from 'react-toastify';
 import { Breadcrumbs, Btn, H3, H5 } from '../../AbstractElements';
 import type { Listed, PageMeta } from '../../Services/masters.api';
 import CheckListPicker from './Picker/CheckListPicker';
+import IconPicker from './Picker/IconPicker';
 import { RowMenu } from './RowMenu';
 
 /** What a `select`, `multiselect`, `checkboxes` or `checklist` field offers. */
@@ -70,6 +71,8 @@ export interface FieldDef<T> {
     | 'multiselect'
     /** A dropdown of checkboxes with a search box, stored comma-joined. */
     | 'checklist'
+    /** A dropdown grid of symbols. "No icon" is sent as an empty string. */
+    | 'icon'
     | 'textarea'
     | 'email'
     | 'password';
@@ -343,7 +346,8 @@ const CrudPage = <T extends { id: string }>({
       else if (
         f.type === 'multiselect' ||
         f.type === 'checkboxes' ||
-        f.type === 'checklist'
+        f.type === 'checklist' ||
+        f.type === 'icon'
       )
         body[f.name] = value ?? '';
       else if (value === '' || value === undefined) continue;
@@ -718,6 +722,16 @@ const CrudPage = <T extends { id: string }>({
                                 const after = { ...s, [f.name]: next.join(',') };
                                 return { ...after, ...f.alsoSet?.(s, after) };
                               })
+                            }
+                          />
+                        ) : f.type === 'icon' ? (
+                          <IconPicker
+                            id={f.name}
+                            label={f.label}
+                            options={optionsOf(f, form, editing ?? undefined)}
+                            value={String(form[f.name] ?? '')}
+                            onChange={(next) =>
+                              setForm((s) => ({ ...s, [f.name]: next }))
                             }
                           />
                         ) : f.type === 'multiselect' ? (
