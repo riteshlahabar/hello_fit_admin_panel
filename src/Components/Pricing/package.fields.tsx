@@ -12,6 +12,8 @@
 // **Category is a filter, not a field** (client, 18 Nov 2026): it picks the
 // Services list and is `transient`, so it never reaches the API — which runs
 // `forbidNonWhitelisted` and would refuse it. Weekdays are seven checkboxes.
+// Both are searchable checkbox dropdowns, several of each (client, 24-12-2026).
+// → package.catalogue.ts
 //
 // **Both are compulsory and the Services list is empty until a category is
 // picked** (client, 19 Nov 2026). Compulsory on the API too: `serviceIds` is
@@ -19,16 +21,20 @@
 //
 // **Help text dropped from Icon, Category, Sessions, Persons and Free
 // sessions** (client, 19 Nov 2026): the labels say it, and five extra lines
-// were a third of the dialog's height. The three that remain each carry a
-// rule the label cannot — how to multi-pick, what the sign means, and what no
-// weekday ticked means.
+// were a third of the dialog's height. The two that remain each carry a
+// rule the label cannot — what the sign means, and what no weekday ticked means.
 
 import type { FieldDef, FieldOption } from '../Common/CrudPage';
 import type { Package } from '../../Services/pricing.api';
-
-export interface ServiceOption extends FieldOption {
-  categoryId: string;
-}
+import {
+  categoryOptions,
+  dropUntickedServices,
+  linkedCategoryIds,
+  linkedServiceIds,
+  serviceOptions,
+} from './package.catalogue';
+import type { PackageCatalogue } from './package.catalogue';
+import { iconOptions } from './package.icons';
 
 const WEEKDAYS: FieldOption[] = [
   { value: '0', label: 'Sun' },
@@ -45,8 +51,7 @@ const WEEKDAYS: FieldOption[] = [
  * lists are the live catalogue rather than a second copy of it.
  */
 export function packageFields(
-  categories: FieldOption[],
-  services: ServiceOption[],
+  catalogue: PackageCatalogue,
 ): FieldDef<Package>[] {
   return [
     { name: 'name', label: 'Name', required: true },
@@ -55,40 +60,37 @@ export function packageFields(
       // clears it and the card falls back to its own mark.
       name: 'icon',
       label: 'Icon / symbol',
-      placeholder: '🔥',
+      type: 'icon',
+      options: (_form, row) => iconOptions(row?.icon),
       readValue: (row) => row.icon ?? '',
     },
     {
       name: 'categoryFilter',
       label: 'Category',
-      type: 'select',
-      options: categories,
+      type: 'checklist',
+      options: (_form, row) => categoryOptions(catalogue, row),
       transient: true,
       required: true,
-      // Transient, so an edit has nothing stored to read back. Derived from
-      // the row's first service instead, or the Services list would open
-      // empty on a package that plainly has services.
-      readValue: (row) => {
-        const first = (row.services ?? [])[0];
-        return services.find((s) => s.value === first?.id)?.categoryId ?? '';
-      },
+      requiredMessage: 'Please pick at least one category.',
+      alsoSet: (before, after) =>
+        dropUntickedServices(catalogue, before, after),
+      // Transient, so an edit has nothing stored to read back: every category
+      // the row's services belong to.
+      readValue: (row) => linkedCategoryIds(catalogue, row).join(','),
     },
     {
       name: 'serviceIds',
       label: 'Services',
-      type: 'multiselect',
+      type: 'checklist',
       required: true,
+      requiredMessage: 'Please pick at least one service.',
+      placeholder: '— pick a category first —',
       // Empty until a category is picked (client, 19 Nov 2026). Showing the
       // whole catalogue up front made the Category field pointless and the
       // list too long to read.
-      options: (form) =>
-        form.categoryFilter
-          ? services.filter((s) => s.categoryId === form.categoryFilter)
-          : [],
-      // Half-width, beside Category (client, 19 Nov 2026) — full width made
-      // the box far wider than the longest service name.
-      help: 'Ctrl / Cmd-click to pick several. Pick a category above to fill this list.',
-      readValue: (row) => (row.services ?? []).map((s) => s.id).join(','),
+      options: (form, row) => serviceOptions(catalogue, form, row),
+      disabled: (form) => !form.categoryFilter,
+      readValue: (row) => linkedServiceIds(catalogue, row).join(','),
     },
     {
       name: 'sessionCount',

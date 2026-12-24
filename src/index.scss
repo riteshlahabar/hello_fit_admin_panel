@@ -21,6 +21,10 @@
 // scrolling body, so the thirteen-field Package form fits a laptop. See the file.
 @import './styles/crud-dialog.scss';
 
+// Ours. That dialog's own dropdowns — the closed control and the floating
+// panel. After form-checks.scss, whose checkbox mixin it uses. See the file.
+@import './styles/picker.scss';
+
 // Ours. The read-only View dialog — a dense definition grid, because a
 // trainer profile is forty single values. See the file.
 @import './styles/detail-view.scss';
