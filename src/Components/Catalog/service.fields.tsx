@@ -57,7 +57,13 @@ export function serviceFields(
       defaultValue: 25,
       help: 'The trainer’s cut of the session value. A trainer with their own percent overrides it.',
     },
-    { name: 'description', label: 'Description', type: 'textarea', wide: true },
+    {
+      name: 'description',
+      label: 'Description',
+      type: 'textarea',
+      wide: true,
+      clearable: true,
+    },
     {
       name: 'isActive',
       label: 'Visible to customers',

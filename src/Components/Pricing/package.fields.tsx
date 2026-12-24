@@ -111,6 +111,7 @@ export function packageFields(
       label: 'Free sessions',
       type: 'number',
       defaultValue: 0,
+      clearable: true,
     },
     {
       name: 'validityDays',
@@ -124,11 +125,18 @@ export function packageFields(
       label: 'Percent adjust',
       type: 'number',
       defaultValue: 0,
+      clearable: true,
       help: 'Signed, applied to rate x persons x sessions. +20 is the trial markup, -20 a group discount.',
     },
     // Paired with Percent adjust on one row (client, 19 Nov 2026): two plain
     // numbers, and Percent was sitting alone next to the full-width weekdays.
-    { name: 'sortOrder', label: 'Sort order', type: 'number', defaultValue: 0 },
+    {
+      name: 'sortOrder',
+      label: 'Sort order',
+      type: 'number',
+      defaultValue: 0,
+      clearable: true,
+    },
     {
       name: 'allowedWeekdays',
       label: 'Allowed weekdays',

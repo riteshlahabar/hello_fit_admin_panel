@@ -57,10 +57,17 @@ const columns: ColumnDef<Category>[] = [
 
 const fields: FieldDef<Category>[] = [
   { name: 'name', label: 'Name', required: true },
-  { name: 'sortOrder', label: 'Sort order', type: 'number', defaultValue: 0 },
+  {
+    name: 'sortOrder',
+    label: 'Sort order',
+    type: 'number',
+    defaultValue: 0,
+    clearable: true,
+  },
   {
     name: 'imageUrl',
     label: 'Card image URL',
+    clearable: true,
     wide: true,
     placeholder: 'https://…',
     help: 'Shown on the website home grid. Leave empty and the card falls back to the built-in image.',
@@ -68,6 +75,7 @@ const fields: FieldDef<Category>[] = [
   {
     name: 'description',
     label: 'Description',
+    clearable: true,
     type: 'textarea',
     wide: true,
   },

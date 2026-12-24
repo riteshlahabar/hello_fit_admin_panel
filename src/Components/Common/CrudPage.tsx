@@ -103,6 +103,12 @@ export interface FieldDef<T> {
    * which matters: the API runs `forbidNonWhitelisted` and would 400 on it.
    */
   transient?: boolean;
+  /**
+   * Emptying it on an edit clears the stored value: text is sent as null, a
+   * number as its `defaultValue`. Without this an emptied field is left out
+   * of the body, so the old value stays.
+   */
+  clearable?: boolean;
   /** Full-width rather than Cuba's default half. */
   wide?: boolean;
   /** Initial value when adding. */
@@ -350,7 +356,10 @@ const CrudPage = <T extends { id: string }>({
         f.type === 'icon'
       )
         body[f.name] = value ?? '';
-      else if (value === '' || value === undefined) continue;
+      else if (value === '' || value === undefined) {
+        if (editing && f.clearable)
+          body[f.name] = f.type === 'number' ? Number(f.defaultValue ?? 0) : null;
+      }
       else if (f.type === 'number') body[f.name] = Number(value);
       else body[f.name] = value;
     }
