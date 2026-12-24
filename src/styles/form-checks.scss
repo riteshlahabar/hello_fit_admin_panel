@@ -99,3 +99,23 @@ body.dark-only .hf-check-grid {
     color: $dark-all-font-color;
   }
 }
+
+// Customer Reviews → the "On home page" column's box (client, 24-12-2026).
+.hf-home-check {
+  display: inline-flex;
+  padding: 6px;
+
+  @include hf-visible-checkbox;
+
+  .form-check-input[type='checkbox'] {
+    margin: 0;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+
+body.dark-only .hf-home-check {
+  @include hf-visible-checkbox-dark;
+}
