@@ -26,11 +26,17 @@ const columns: ColumnDef<City>[] = [
 
 const fields: FieldDef<City>[] = [
   { name: 'name', label: 'City name', required: true },
-  { name: 'state', label: 'State', placeholder: 'Maharashtra' },
+  {
+    name: 'state',
+    label: 'State',
+    placeholder: 'Maharashtra',
+    clearable: true,
+  },
   {
     name: 'launchDate',
     label: 'Launch date',
     type: 'date',
+    clearable: true,
   },
   { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
 ];

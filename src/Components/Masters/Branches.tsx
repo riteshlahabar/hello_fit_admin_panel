@@ -44,7 +44,7 @@ const Branches = () => {
       createOnly: true,
     },
     { name: 'name', label: 'Branch name', required: true },
-    { name: 'address', label: 'Address', type: 'textarea' },
+    { name: 'address', label: 'Address', type: 'textarea', clearable: true },
     { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
   ];
 

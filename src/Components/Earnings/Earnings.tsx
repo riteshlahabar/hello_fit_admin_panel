@@ -24,6 +24,8 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
 import {
@@ -105,6 +107,10 @@ const columns: ColumnDef<Earning>[] = [
   },
 ];
 
+const WITHHOLD_FIELDS = [
+  { name: 'reason', label: 'Reason', id: 'withholdReason' },
+];
+
 /**
  * Withhold needs a reason (the API demands 3+ characters); release does not,
  * so releasing is one click rather than a form.
@@ -119,8 +125,10 @@ const HoldButton = ({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, fail, reset } = useFieldErrors(WITHHOLD_FIELDS, { reason });
 
   const toggle = () => {
+    reset();
     setReason('');
     setOpen((v) => !v);
   };
@@ -138,7 +146,7 @@ const HoldButton = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -197,9 +205,11 @@ const HoldButton = ({
                 rows={3}
                 required
                 minLength={3}
+                invalid={Boolean(errorOf('reason'))}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
+              <FieldError message={errorOf('reason')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Saving…' : 'Withhold'}

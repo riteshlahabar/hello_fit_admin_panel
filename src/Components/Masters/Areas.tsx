@@ -44,8 +44,14 @@ const Areas = () => {
       createOnly: true,
     },
     { name: 'name', label: 'Area name', required: true },
-    { name: 'branchId', label: 'Branch', type: 'select', options: branches },
-    { name: 'launchDate', label: 'Launch date', type: 'date' },
+    {
+      name: 'branchId',
+      label: 'Branch',
+      type: 'select',
+      options: branches,
+      clearable: true,
+    },
+    { name: 'launchDate', label: 'Launch date', type: 'date', clearable: true },
     { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
   ];
 

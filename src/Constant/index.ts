@@ -7,17 +7,11 @@ export const Loading = 'Loading...';
 
 // Header / user dropdown
 export const Admin = 'Admin';
-export const Account = 'Account';
 export const Inbox = 'Inbox';
 export const Taskboard = 'Taskboard';
 export const LogOut = 'Log out';
-export const CHECKALL = 'CHECK ALL';
 export const ViewAll = 'View All';
 export const Notification = 'Notification';
-export const DeliveryProcessing = 'Delivery processing';
-export const OrderComplete = 'Order Complete';
-export const TicketsGenerated = 'Tickets Generated';
-export const DeliveryComplete = 'Delivery Complete';
 
 // Language picker
 export const English = 'English';

@@ -1,0 +1,54 @@
+// The header bell's rows (24-12-2026). Cuba's list held four one-line demo
+// rows and a "Check all" link last; these are real, longer, up to ten, and
+// each unread one is a button. The long selector is Cuba's own, to outrank its
+// centred, transparent last row.
+.page-wrapper .page-header .header-wrapper .nav-right .notification-dropdown {
+  .hf-bell-list {
+    max-height: 360px;
+    overflow-y: auto;
+
+    li:last-child {
+      text-align: left;
+      background-color: #f9f9f9;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      overflow-wrap: anywhere;
+
+      &:disabled {
+        opacity: 0.65;
+      }
+    }
+
+    strong,
+    span,
+    time {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    time {
+      opacity: 0.75;
+      font-size: 11px;
+    }
+  }
+}
+
+body.dark-only
+  .page-wrapper
+  .page-header
+  .header-wrapper
+  .nav-right
+  .notification-dropdown
+  .hf-bell-list
+  li:last-child {
+  background-color: $dark-card-background;
+}

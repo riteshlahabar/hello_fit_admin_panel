@@ -46,6 +46,11 @@ export function useQuestions() {
     setLoading(true);
     const result = await questionsApi.list({ ...JSON.parse(queryKey), page, limit: PAGE_SIZE });
     if (result.ok) {
+      // The last row of the last page is gone: show the page before it.
+      if (result.value.rows.length === 0 && page > result.value.meta.pages) {
+        setPage(Math.max(1, result.value.meta.pages));
+        return;
+      }
       setRows(result.value.rows);
       setMeta(result.value.meta);
       setError(null);

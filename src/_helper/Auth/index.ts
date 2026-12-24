@@ -9,11 +9,12 @@ export interface AdminIdentity {
   id: string;
   /** Role slug from the token, e.g. `super-admin`. */
   role: string;
-  /** Kept as an array so UserHeader can render the first one. */
+  /** The role as people read it, e.g. `Super Admin`. */
+  roleName: string;
   roles: string[];
   /** `module:action` strings; the server is still the authority on these. */
   permissions: string[];
-  /** Best available display name. The token carries no name field. */
+  /** The admin's own name, from the token's display-only `name`. */
   name: string;
 }
 

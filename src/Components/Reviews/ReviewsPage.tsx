@@ -35,6 +35,8 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
 import {
@@ -120,6 +122,8 @@ function truncate(value: string): string {
   return value.length > 70 ? `${value.slice(0, 70)}…` : value;
 }
 
+const NOTE_FIELDS = [{ name: 'reason', label: 'Note', id: 'moderationNote' }];
+
 /**
  * Approve / hide, with the full comment and the open reports in view — the
  * moderator should not have to decide from a truncated cell.
@@ -134,15 +138,18 @@ const ModerateModal = ({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, show, fail, reset } = useFieldErrors(NOTE_FIELDS, { reason });
 
   const toggle = () => {
+    reset();
     setReason('');
     setOpen((v) => !v);
   };
 
   const act = async (action: 'approve' | 'hide') => {
-    setSaving(true);
     const text = reason.trim();
+    if (!text) return show({ reason: 'Note is required' });
+    setSaving(true);
     const result =
       action === 'approve'
         ? await reviewsApi.approve(review.id, text || undefined)
@@ -154,7 +161,7 @@ const ModerateModal = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -252,14 +259,19 @@ const ModerateModal = ({
             className='needs-validation'
             onSubmit={(e) => e.preventDefault()}>
             <div className='mb-3'>
-              <Label for='moderationNote'>Note</Label>
+              {/* The API refuses either decision without one. */}
+              <Label for='moderationNote'>
+                Note<span className='hf-required'> *</span>
+              </Label>
               <Input
                 type='textarea'
                 id='moderationNote'
                 rows={2}
+                invalid={Boolean(errorOf('reason'))}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
+              <FieldError message={errorOf('reason')} />
             </div>
             <Btn
               attrBtn={{

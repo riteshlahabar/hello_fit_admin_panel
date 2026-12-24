@@ -1,72 +1,74 @@
-// Ported verbatim from Cuba 4.8.26 -- src/Layout/Header/RightHeader/Notificationbar.jsx.
+// Ported from Cuba 4.8.26 -- src/Layout/Header/RightHeader/Notificationbar.jsx.
 //
-// The markup, classes and the four coloured border variants are Cuba's design
-// and are kept exactly. The *contents* are Cuba's static demo rows ("Delivery
-// processing", "Order Complete", ...) and the count is a hard-coded 4.
-//
-// The backend already serves the real thing: an admin in-app bell with unread
-// counts (`GET /admin/notifications/inbox`, `GET unread-count`,
-// `POST inbox/:id/read`), built in the 7 Nov notifications session. Wiring this
-// component to it replaces only the <li> rows and the badge number -- the
-// design does not change.
+// The markup and classes are Cuba's. Its static demo rows and hard-coded 4 are
+// gone: the rows and the badge are this admin's own inbox on the API. A click
+// on an unread row marks it read. There is no "Check all": no page lists them.
 
-import { useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import SvgIcon from '../../../Components/Common/Component/SvgIcon';
+import { Notification } from '../../../Constant';
+import { ddMmYyyyHhMmSs } from '../../../Services/date';
 import {
-  CHECKALL,
-  DeliveryComplete,
-  DeliveryProcessing,
-  Notification,
-  OrderComplete,
-  TicketsGenerated,
-} from '../../../Constant';
+  notificationsApi,
+  type AdminNotification,
+} from '../../../Services/notifications.api';
+import AuthContext from '../../../_helper/Auth';
 
 const Notificationbar = () => {
-  const [notificationDropDown, setNotificationDropDown] = useState(false);
+  const { can } = useContext(AuthContext);
+  const allowed = can('dashboard:view');
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<AdminNotification[]>([]);
+  const [unread, setUnread] = useState(0);
+
+  const load = useCallback(() => {
+    if (!allowed) return;
+    void notificationsApi.bell().then((bell) => {
+      if (!bell) return;
+      setRows(bell.rows);
+      setUnread(bell.unread);
+    });
+  }, [allowed]);
+
+  useEffect(load, [load]);
+
+  const read = async (row: AdminNotification) => {
+    if (row.readAt) return;
+    const result = await notificationsApi.markRead(row.id);
+    if (result.ok) load();
+  };
 
   return (
-    <li className='onhover-dropdown'>
-      <div
-        className='notification-box'
-        onClick={() => setNotificationDropDown(!notificationDropDown)}>
+    // Cuba opens the list on hover, so that is when it is read again.
+    <li className='onhover-dropdown' onMouseEnter={load}>
+      <div className='notification-box' onClick={() => setOpen(!open)}>
         <SvgIcon iconId='notification' />
-        <span className='badge rounded-pill badge-secondary'>4</span>
+        {unread > 0 ? (
+          <span className='badge rounded-pill badge-secondary'>
+            {unread > 99 ? '99+' : unread}
+          </span>
+        ) : null}
       </div>
       <div
-        className={`notification-dropdown onhover-show-div ${
-          notificationDropDown ? 'active' : ''
-        }`}>
+        className={`notification-dropdown onhover-show-div ${open ? 'active' : ''}`}>
         <h6 className='f-18 mb-0 dropdown-title'>{Notification}</h6>
-        <ul>
-          <li className='b-l-primary border-4'>
-            <p>
-              {DeliveryProcessing}{' '}
-              <span className='font-danger'>{'10 min.'}</span>
-            </p>
-          </li>
-          <li className='b-l-success border-4'>
-            <p>
-              {OrderComplete}
-              <span className='font-success'>{'1 hr'}</span>
-            </p>
-          </li>
-          <li className='b-l-info border-4'>
-            <p>
-              {TicketsGenerated}
-              <span className='font-info'>{'3 hr'}</span>
-            </p>
-          </li>
-          <li className='b-l-warning border-4'>
-            <p>
-              {DeliveryComplete}
-              <span className='font-warning'>{'6 hr'}</span>
-            </p>
-          </li>
-          <li>
-            <a className='f-w-700' href='#javascript'>
-              {CHECKALL}
-            </a>
-          </li>
+        <ul className='hf-bell-list'>
+          {rows.map((row) => (
+            <li
+              key={row.id}
+              className={row.readAt ? 'border-4' : 'b-l-primary border-4'}>
+              <button
+                type='button'
+                disabled={row.readAt !== null}
+                title={row.readAt ? undefined : 'Mark as read'}
+                onClick={() => void read(row)}>
+                <strong>{row.title}</strong>
+                <span>{row.body}</span>
+                <time dateTime={row.createdAt}>{ddMmYyyyHhMmSs(row.createdAt)}</time>
+              </button>
+            </li>
+          ))}
+          {rows.length === 0 ? <li>No notifications</li> : null}
         </ul>
       </div>
     </li>

@@ -33,10 +33,12 @@ export interface ImportOutcome {
 
 async function fetchBlob(path: string, retry = false): Promise<Response | null> {
   const headers: Record<string, string> = {};
-  if (tokenStore.access) headers.Authorization = `Bearer ${tokenStore.access}`;
+  const access = tokenStore.access;
+  if (access) headers.Authorization = `Bearer ${access}`;
   try {
     const res = await fetch(`${BASE_URL}${path}`, { headers });
-    if (res.status === 401 && !retry && (await refreshOnce())) return fetchBlob(path, true);
+    if (res.status === 401 && !retry && (await refreshOnce(access))) return fetchBlob(path, true);
+    if (res.status === 401 && retry) tokenStore.clear();
     return res;
   } catch {
     return null;

@@ -9,11 +9,11 @@
 //   - admin routes want an `admin`-audience bearer; an app token on an
 //     /admin/* route answers 401 TOKEN_INVALID, not 403, because the audience
 //     guard runs before the permission guard.
-//
-// Refresh is single-flight: a burst of 401s from parallel table loads must
-// produce one rotation, not one per request. The backend rotates refresh tokens
-// and detects replay, so a second concurrent refresh would invalidate the
-// first one's result and log the admin out.
+
+import { BASE_URL, refreshOnce, tokenStore } from './session';
+import type { TokenPair } from './session';
+
+export { BASE_URL, refreshOnce, tokenStore };
 
 export interface ApiMeta {
   [key: string]: unknown;
@@ -28,76 +28,6 @@ export interface ApiError {
 export type ApiResult<T> =
   | { ok: true; data: T; meta: ApiMeta | null; message: string | null }
   | { ok: false; error: ApiError; status: number };
-
-// Relative by default so the dev server's /api proxy handles it and the
-// browser stays same-origin -- the API has no CORS configured. Override with
-// VITE_API_BASE_URL when the panel is served from a different origin than the
-// API, which also requires the backend to allow it.
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-
-const ACCESS_KEY = 'hf_admin_access_token';
-const REFRESH_KEY = 'hf_admin_refresh_token';
-
-export const tokenStore = {
-  get access() {
-    return localStorage.getItem(ACCESS_KEY);
-  },
-  get refresh() {
-    return localStorage.getItem(REFRESH_KEY);
-  },
-  set(accessToken: string, refreshToken: string) {
-    localStorage.setItem(ACCESS_KEY, accessToken);
-    localStorage.setItem(REFRESH_KEY, refreshToken);
-  },
-  clear() {
-    localStorage.removeItem(ACCESS_KEY);
-    localStorage.removeItem(REFRESH_KEY);
-  },
-};
-
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: string;
-}
-
-/** The in-flight refresh, if any. Shared so concurrent 401s wait on one call. */
-let refreshInFlight: Promise<boolean> | null = null;
-
-async function rotateRefreshToken(): Promise<boolean> {
-  const refreshToken = tokenStore.refresh;
-  if (!refreshToken) return false;
-
-  try {
-    const response = await fetch(`${BASE_URL}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-    });
-    if (!response.ok) {
-      tokenStore.clear();
-      return false;
-    }
-    const body = await response.json();
-    const pair = body?.data as TokenPair | undefined;
-    if (!pair?.accessToken || !pair?.refreshToken) {
-      tokenStore.clear();
-      return false;
-    }
-    tokenStore.set(pair.accessToken, pair.refreshToken);
-    return true;
-  } catch {
-    tokenStore.clear();
-    return false;
-  }
-}
-
-export function refreshOnce(): Promise<boolean> {
-  refreshInFlight ??= rotateRefreshToken().finally(() => {
-    refreshInFlight = null;
-  });
-  return refreshInFlight;
-}
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -114,6 +44,19 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+const failure = (status: number, code: string, message: string) => ({
+  ok: false as const,
+  status,
+  error: { code, message },
+});
+
+const UNREACHABLE = failure(0, 'NETWORK_ERROR', 'Could not reach the server.');
+const SESSION_OVER = failure(
+  401,
+  'SESSION_OVER',
+  'Your session has ended. Please sign in again.',
+);
+
 async function send<T>(
   path: string,
   options: RequestOptions,
@@ -123,8 +66,8 @@ async function send<T>(
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
+  const access = options.anonymous ? null : tokenStore.access;
   if (!options.anonymous) {
-    const access = tokenStore.access;
     if (access) headers.Authorization = `Bearer ${access}`;
   }
 
@@ -139,22 +82,16 @@ async function send<T>(
       signal: options.signal,
     });
   } catch {
-    return {
-      ok: false,
-      status: 0,
-      error: {
-        code: 'NETWORK_ERROR',
-        message: 'Could not reach the server.',
-      },
-    };
+    return UNREACHABLE;
   }
 
   // 401 once -> rotate and replay. Twice -> the session is genuinely over.
-  if (response.status === 401 && !options.anonymous && !isRetry) {
-    const refreshed = await refreshOnce();
-    if (refreshed) {
-      return send<T>(path, options, true);
-    }
+  // Clearing the tokens is what sends the panel to the login screen: see
+  // AuthProvider, which listens to the store.
+  if (response.status === 401 && !options.anonymous) {
+    if (isRetry) tokenStore.clear();
+    else if (await refreshOnce(access)) return send<T>(path, options, true);
+    return tokenStore.access ? UNREACHABLE : SESSION_OVER;
   }
 
   let body: unknown = null;
