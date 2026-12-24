@@ -105,6 +105,14 @@ export const MENUITEMS: MenuGroup[] = [
           },
         ],
       },
+      {
+        // The website's Contact page (client, 24-12-2026).
+        title: 'Support Messages',
+        icon: 'support-tickets',
+        type: 'link',
+        path: '/management/support-messages',
+        active: false,
+      },
     ],
   },
   {

@@ -1,0 +1,16 @@
+// The View dialog of Support Messages: the sender's own line breaks, and a
+// long word or link that must not widen the dialog.
+
+.hf-support-message {
+  th {
+    width: 110px;
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  .hf-support-text {
+    white-space: pre-wrap;
+  }
+}

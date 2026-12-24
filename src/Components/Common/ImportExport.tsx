@@ -24,13 +24,21 @@ interface Props {
   importUrl?: string;
   /** Fallback download name when the API sends none -- e.g. `questions`. */
   fileBase: string;
+  /** What the Export menu offers. All three unless a list says otherwise. */
+  formats?: ExportFormat[];
   /** Called after an import wrote rows, to reload the table. */
   onImported?: () => void;
 }
 
 const ALLOWED = /\.(csv|xlsx|xls)$/i;
 
-const ImportExport = ({ exportUrl, importUrl, fileBase, onImported }: Props) => {
+const ImportExport = ({
+  exportUrl,
+  importUrl,
+  fileBase,
+  formats = EXPORT_FORMATS,
+  onImported,
+}: Props) => {
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<ImportOutcome | null>(null);
@@ -67,7 +75,7 @@ const ImportExport = ({ exportUrl, importUrl, fileBase, onImported }: Props) => 
           Export
         </DropdownToggle>
         <DropdownMenu end>
-          {EXPORT_FORMATS.map((f) => (
+          {formats.map((f) => (
             <DropdownItem key={f} onClick={() => void exportAs(f)}>
               {f.toUpperCase()}
             </DropdownItem>

@@ -27,6 +27,7 @@ import TrainerDetail from '../Components/Instructors/TrainerDetail';
 import Bookings from '../Components/Bookings/Bookings';
 import CustomerReviews from '../Components/Reviews/CustomerReviews';
 import InstructorReviews from '../Components/Reviews/InstructorReviews';
+import SupportMessages from '../Components/Support/SupportMessages';
 import Payments from '../Components/Payments/Payments';
 import Earnings from '../Components/Earnings/Earnings';
 import Categories from '../Components/Catalog/Categories';
@@ -68,6 +69,8 @@ export const routes: AppRoute[] = [
   // provider is public, the provider's review of a customer is internal.
   { path: `/reviews/customer`, Component: <CustomerReviews /> },
   { path: `/reviews/instructor`, Component: <InstructorReviews /> },
+  // What was sent from the website's Contact page (PDF 3.11).
+  { path: `/management/support-messages`, Component: <SupportMessages /> },
 
   // Earnings — PDF 6.8 Commission and Earnings Information.
   { path: `/finance/earnings`, Component: <Earnings /> },
