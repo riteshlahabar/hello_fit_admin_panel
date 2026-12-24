@@ -173,6 +173,16 @@ export const OnboardingFacts = ({ row }: { row: InstructorDetail }) => (
       }
     />
     <Fact
+      label='Training'
+      value={
+        row.trainingCompletedAt ? (
+          <StatusBadge tone='light-success'>{`Completed ${row.trainingCompletedAt}`}</StatusBadge>
+        ) : (
+          <StatusBadge tone='light-warning'>Pending</StatusBadge>
+        )
+      }
+    />
+    <Fact
       label='Blocking approval'
       value={
         row.approval.ok ? (

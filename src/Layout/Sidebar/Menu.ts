@@ -152,6 +152,14 @@ export const MENUITEMS: MenuGroup[] = [
         path: '/catalog/mandatory-questions',
         active: false,
       },
+      {
+        // What a trainer answers before setting availability (24-12-2026).
+        title: 'Training Questions',
+        icon: 'knowledgebase',
+        type: 'link',
+        path: '/catalog/training-questions',
+        active: false,
+      },
     ],
   },
   {
