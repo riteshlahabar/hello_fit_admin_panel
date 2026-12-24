@@ -1,14 +1,10 @@
 // Typed calls for /admin/catalog/*, matching the NestJS DTOs in
 // hello_fit_backend/src/modules/catalog/dto/admin-catalog.dto.ts.
 //
-// PDF 6.5 is asymmetric and so is this: the admin **owns categories** (create,
-// edit, describe, activate/deactivate) and over a service has **create** (client
-// instruction, 18 Nov 2026), the rate card (17 Nov) and visibility — but **no
-// edit and no delete**. 4.5 gives the provider its service's wording and both
-// overrides were asked for by name; an edit form was not.
-//
-// No category delete either. 6.5 lists create, edit, activate and deactivate,
-// and nothing more.
+// The admin owns categories and, on client instruction (18 Nov 2026), creates,
+// edits and deletes services too, past PDF 4.5. A service's visibility is the
+// `isActive` field on create and update; there is no separate call for it here.
+// Both deletes are hard, and refused by the API while the row is in use.
 
 import { api } from './api';
 import { listed, qs } from './masters.api';
@@ -84,11 +80,6 @@ export const catalogApi = {
      * the counts, so the toast tells the admin what to clear first.
      */
     remove: (id: string) => api.delete(`${BASE}/services/${id}`),
-    setVisibility: (id: string, isActive: boolean) =>
-      api.post<CatalogService & { upcomingBookings: number }>(
-        `${BASE}/services/${id}/visibility`,
-        { isActive },
-      ),
   },
 };
 

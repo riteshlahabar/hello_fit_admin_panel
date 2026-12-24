@@ -1,22 +1,14 @@
-// Provider services — review and visibility (PDF 6.5) —
-// /admin/catalog/services on the API.
+// Provider services (PDF 6.5) — /admin/catalog/services on the API.
 //
-// **Add and hide, but no edit.** 6.5 gives the administrator "review provider
-// service information" and "manage permitted service visibility", and 4.5
-// gives the *provider* the service's name, description and pricing. The
-// client asked for an **Add Service** button on 18 Nov 2026, so creation goes
-// past 4.5 the same way admin-only pricing did on 17 Nov. Editing and
-// editing was not asked for and the API has no route for it. **Delete is
-// there since 18 Nov** — hard, and refused by the API while a booking,
-// session, trainer link or commission rule points at the service.
-//
-// Hiding does not cancel anything. The API reports how many sessions are
-// already booked against the service and the message says they are unaffected.
+// The row actions are Edit and Delete only. The client asked for **Add
+// Service** on 18 Nov 2026, past 4.5, which gives the provider its own
+// services. **Delete** is hard, and refused by the API while a booking,
+// session, trainer link or commission rule points at the service. The Hide /
+// Show row action was removed on the client's word (24-12-2026); visibility is
+// the "Visible to customers" field of the Add / Edit dialog.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Input } from 'reactstrap';
-import { toast } from 'react-toastify';
-import { Btn } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import type { ColumnDef } from '../Common/CrudPage';
@@ -64,46 +56,6 @@ const columns: ColumnDef<CatalogService>[] = [
   },
 ];
 
-/** `POST :id/visibility` — the only administrative lever on a service. */
-const VisibilityButton = ({
-  service,
-  onDone,
-}: {
-  service: CatalogService;
-  onDone: () => void;
-}) => {
-  const [saving, setSaving] = useState(false);
-
-  const toggle = async () => {
-    setSaving(true);
-    const result = await catalogApi.services.setVisibility(
-      service.id,
-      !service.isActive,
-    );
-    setSaving(false);
-    if (result.ok) {
-      // Carries the booked-session count when hiding.
-      toast.success(result.message ?? 'Saved');
-      onDone();
-    } else {
-      toast.error(result.error.message);
-    }
-  };
-
-  return (
-    <Btn
-      attrBtn={{
-        color: service.isActive ? 'warning' : 'primary',
-        size: 'sm',
-        outline: service.isActive,
-        disabled: saving,
-        onClick: () => void toggle(),
-      }}>
-      {service.isActive ? 'Hide' : 'Show'}
-    </Btn>
-  );
-};
-
 const Services = () => {
   const [categories, setCategories] = useState<
     { value: string; label: string }[]
@@ -146,9 +98,6 @@ const Services = () => {
       remove={catalogApi.services.remove}
       deleteVerb='Delete'
       inactiveLabel='Show hidden'
-      rowActions={(row, refresh) => (
-        <VisibilityButton service={row} onDone={refresh} />
-      )}
       toolbar={
         <Input
           type='select'
