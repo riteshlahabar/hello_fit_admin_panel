@@ -20,6 +20,7 @@
 import { api } from './api';
 import { listed, qs } from './masters.api';
 import type { ListQuery } from './masters.api';
+import type { ExportFormat } from './transfer.api';
 
 export type ReviewState =
   | 'PENDING'
@@ -50,6 +51,12 @@ export interface Review {
   reply: string | null;
   publishedAt: string | null;
   createdAt: string;
+  updatedAt: string;
+  serviceName: string | null;
+  /** Shown in the website home page's reviews. Customer reviews only. */
+  onHomePage: boolean;
+  /** Why the checkbox cannot be used, or null when it can. */
+  homeBlockedReason: string | null;
   booking: { id: string; code: string } | null;
   session: { id: string; sessionDate: string } | null;
   reports: ReviewReport[];
@@ -62,24 +69,48 @@ export interface ReviewListQuery extends ListQuery {
   state?: ReviewState | '';
   rating?: number;
   direction?: ReviewDirection;
+  /** Text, not a boolean: `qs` drops a false. */
+  onHomePage?: 'true' | 'false';
+  sortBy?: 'createdAt' | 'rating' | 'state' | 'service' | 'booking';
+  sortDir?: 'asc' | 'desc';
 }
+
+export type HomePageState = Pick<
+  Review,
+  'onHomePage' | 'homeBlockedReason' | 'updatedAt'
+>;
 
 export const reviewsApi = {
   list: async (query: ReviewListQuery = {}) =>
     listed<Review>(await api.get<Review[]>(`/admin/reviews${qs(query)}`)),
 
   /** `reviews:approve`. Publishes if the blind rule allows. */
-  approve: (id: string, reason?: string) =>
-    api.post<Review>(`/admin/reviews/${id}/approve`, reason ? { reason } : {}),
+  approve: (id: string, reason: string) =>
+    api.post<Review>(`/admin/reviews/${id}/approve`, { reason }),
 
   /** `reviews:edit`. Removes it from customer-facing platforms. */
-  hide: (id: string, reason?: string) =>
-    api.post<Review>(`/admin/reviews/${id}/hide`, reason ? { reason } : {}),
+  hide: (id: string, reason: string) =>
+    api.post<Review>(`/admin/reviews/${id}/hide`, { reason }),
+
+  /**
+   * `reviews:approve`. `updatedAt` is the row as loaded: a review the customer
+   * has edited since is refused.
+   */
+  setOnHomePage: (id: string, onHomePage: boolean, updatedAt: string) =>
+    api.patch<HomePageState>(`/admin/reviews/${id}/home-page`, {
+      onHomePage,
+      updatedAt,
+    }),
+
+  /** `reviews:export`. Customer reviews only, whatever the query says. */
+  exportUrl: (format: ExportFormat, query: ReviewListQuery) =>
+    `/admin/reviews/export${qs({ ...query, format })}`,
 };
 
 /**
- * The state filter offers **Pending and Submitted only** — client instruction,
- * 10 Nov 2026. The enum still has PUBLISHED, FLAGGED, HIDDEN and EXPIRED and
+ * The state filter on **Trainer Reviews** offers Pending and Submitted only —
+ * client instruction, 10 Nov 2026. Customer Reviews offers every state
+ * (`REVIEW_STATES`) since 24-12-2026. The enum still has PUBLISHED, FLAGGED, HIDDEN and EXPIRED and
  * rows in those states still appear in the table; they are simply not
  * filterable, because what an operator is looking for here is the queue of
  * reviews not yet dealt with.
@@ -89,7 +120,7 @@ export const REVIEW_STATE_FILTERS: { value: ReviewState; label: string }[] = [
   { value: 'SUBMITTED', label: 'Submitted' },
 ];
 
-/** Every state, for rendering a badge on whatever the row actually is. */
+/** Every state: the badge on a row, and the Customer Reviews filter. */
 export const REVIEW_STATES: { value: ReviewState; label: string }[] = [
   { value: 'PENDING', label: 'Pending' },
   { value: 'SUBMITTED', label: 'Submitted' },
