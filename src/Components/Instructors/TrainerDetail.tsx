@@ -18,6 +18,7 @@ import { toast } from 'react-toastify';
 import { Breadcrumbs, Btn } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import { ProfileFacts, OnboardingFacts } from './TrainerFacts';
+import TrainerBankFacts from './TrainerBankFacts';
 import TrainerDocumentCards from './TrainerDocumentCards';
 import TrainerExperiencePanel from './TrainerExperiencePanel';
 import TrainerAvailability from './TrainerAvailability';
@@ -130,6 +131,7 @@ const TrainerDetail = () => {
                         directly under the areas, since "where" and "when" are
                         the two halves of whether they can be booked. */}
                     <TrainerAvailability rows={row.availability} />
+                    <TrainerBankFacts account={row.bankAccount} />
                     <OnboardingFacts row={row} />
                     <TrainerDocumentCards
                       instructorId={row.id}
