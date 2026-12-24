@@ -169,3 +169,35 @@ body.dark-only .hf-crud-table > thead > tr > th {
   gap: 2px;
   line-height: 1.35;
 }
+
+// The Bookings screen's session counts (client, 24-12-2026): Pending,
+// Completed, Cancelled and Total badges that wrap as whole badges, over a thin
+// bar. `anywhere` above would let a badge break inside its word.
+.hf-session-counts {
+  > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  // A long status ("Cancelled by customer") may wrap between its words.
+  .badge {
+    margin: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  // Total is a plain figure, not a state: the header bar's soft surface
+  // rather than Cuba's slate, which read louder than the counts beside it.
+  .badge-light-dark {
+    background-color: $body-color;
+    color: $theme-body-font-color;
+  }
+
+  .progress {
+    max-width: 180px;
+    margin: 6px auto 0;
+  }
+}

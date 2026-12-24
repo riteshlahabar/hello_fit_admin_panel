@@ -26,6 +26,7 @@ import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import DeleteButton from '../Common/DeleteButton';
+import BookingStatus from './BookingStatus';
 import { currentSession } from './currentSession';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
@@ -112,12 +113,19 @@ const columns: ColumnDef<Booking>[] = [
   },
   {
     header: 'Status',
+    // Wide enough for "Pending 4" and "Completed 2" side by side.
+    width: '16%',
     cell: (r) => {
       const s = currentSession(r);
       return s ? (
-        <StatusBadge tone={STATUS_TONE[s.status]}>
-          {labelOf(s.status, STATUS_OPTIONS)}
-        </StatusBadge>
+        <BookingStatus
+          booking={r}
+          plain={
+            <StatusBadge tone={STATUS_TONE[s.status]}>
+              {labelOf(s.status, STATUS_OPTIONS)}
+            </StatusBadge>
+          }
+        />
       ) : (
         '—'
       );

@@ -47,6 +47,18 @@ export interface BookingSessionRow {
   instructor: { id: string; name: string } | null;
 }
 
+/** Counted by the API over every session of the booking. */
+export interface SessionCounts {
+  /** Not completed, cancelled or missed. */
+  pending: number;
+  completed: number;
+  /** Cancelled or missed. */
+  cancelled: number;
+  total: number;
+  /** No session left, and at least one delivered. */
+  fullyCompleted: boolean;
+}
+
 export interface Booking {
   id: string;
   code: string;
@@ -58,6 +70,8 @@ export interface Booking {
   customer: { id: string; name: string; user: { mobile: string } } | null;
   service: { id: string; name: string; durationMin: number } | null;
   sessions: BookingSessionRow[];
+  /** Missing from an API older than 24-12-2026. */
+  sessionCounts?: SessionCounts;
 }
 
 export interface BookingListQuery extends ListQuery {
