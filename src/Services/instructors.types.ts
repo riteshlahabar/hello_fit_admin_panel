@@ -80,7 +80,9 @@ export interface Instructor {
 export interface InstructorDocument {
   id: string;
   docType: string;
+  /** In full. Null with `numberError` when the server cannot decrypt it. */
   number: string | null;
+  numberError?: string;
   verifyStatus: VerifyStatus;
   remarks: string | null;
   /**
@@ -174,6 +176,22 @@ export interface InstructorOffering {
 }
 
 /**
+ * Where the provider is paid (client, 24-12-2026). UPI or a bank account, never
+ * both: the side not chosen is null. Null altogether until they save one.
+ */
+export interface InstructorBankAccount {
+  payoutMethod: 'UPI' | 'BANK';
+  holderName: string | null;
+  bankName: string | null;
+  /** In full. Null with `accountNumberError` when it cannot be decrypted. */
+  accountNumber: string | null;
+  accountNumberError?: string;
+  ifsc: string | null;
+  accountType: 'SAVINGS' | 'CURRENT' | null;
+  upiId: string | null;
+}
+
+/**
  * `GET :id` — the whole applicant file, which is what the View dialog renders
  * (client, 20-11-2026: "show all information there in compact format").
  *
@@ -228,6 +246,7 @@ export interface InstructorDetail extends Instructor {
   homeBaseLng: string | null;
   offerings: InstructorOffering[];
   documents: InstructorDocument[];
+  bankAccount: InstructorBankAccount | null;
   /** Why `APPROVED` is or is not available, straight from the calculator. */
   approval: { ok: boolean; reasons: string[] };
   /** The page-16 pick and the commission it suggests (client, 02-12-2026). */
