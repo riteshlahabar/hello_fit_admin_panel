@@ -63,7 +63,10 @@ function weekdaysBody(body: Record<string, unknown>): Record<string, unknown> {
     ...body,
     allowedWeekdays: String(raw)
       .split(',')
-      .map((part) => Number(part.trim()))
+      .map((part) => part.trim())
+      // Number('') is 0, which is Sunday — drop blanks before converting.
+      .filter(Boolean)
+      .map(Number)
       .filter((day) => Number.isInteger(day)),
   };
 }
