@@ -44,9 +44,10 @@ import {
 import { toast } from 'react-toastify';
 import { Breadcrumbs, Btn, H3, H5 } from '../../AbstractElements';
 import type { Listed, PageMeta } from '../../Services/masters.api';
+import CheckListPicker from './Picker/CheckListPicker';
 import { RowMenu } from './RowMenu';
 
-/** What a `select`, `multiselect` or `checkboxes` field offers. */
+/** What a `select`, `multiselect`, `checkboxes` or `checklist` field offers. */
 export interface FieldOption {
   value: string;
   label: string;
@@ -67,11 +68,13 @@ export interface FieldDef<T> {
     | 'checkboxes'
     | 'select'
     | 'multiselect'
+    /** A dropdown of checkboxes with a search box, stored comma-joined. */
+    | 'checklist'
     | 'textarea'
     | 'email'
     | 'password';
   /**
-   * Options for `select`, `multiselect` and `checkboxes`. A function is given
+   * Options for the types that offer a choice. A function is given
    * the dialog's current values, so one field can narrow another — the
    * package screen's Category narrowing its Services (client, 18 Nov 2026).
    *
@@ -82,6 +85,12 @@ export interface FieldDef<T> {
    */
   options?: FieldOption[] | ((form: FormValues, row?: T) => FieldOption[]);
   required?: boolean;
+  /** `checklist` only: the message under the field when it is left empty. */
+  requiredMessage?: string;
+  /** `checklist` only: off while true, showing `placeholder` as the reason. */
+  disabled?: (form: FormValues) => boolean;
+  /** `checklist` only: other values that change along with this one. */
+  alsoSet?: (before: FormValues, after: FormValues) => FormValues;
   placeholder?: string;
   help?: string;
   /** Hide the field when editing — e.g. a parent that must not be moved. */
@@ -331,7 +340,11 @@ const CrudPage = <T extends { id: string }>({
       if (f.type === 'checkbox') body[f.name] = Boolean(value);
       // A multi-select with nothing picked is a real instruction ("sold
       // nowhere"), so an empty value is sent rather than skipped.
-      else if (f.type === 'multiselect' || f.type === 'checkboxes')
+      else if (
+        f.type === 'multiselect' ||
+        f.type === 'checkboxes' ||
+        f.type === 'checklist'
+      )
         body[f.name] = value ?? '';
       else if (value === '' || value === undefined) continue;
       else if (f.type === 'number') body[f.name] = Number(value);
@@ -690,6 +703,23 @@ const CrudPage = <T extends { id: string }>({
                               );
                             })}
                           </div>
+                        ) : f.type === 'checklist' ? (
+                          <CheckListPicker
+                            id={f.name}
+                            label={f.label}
+                            required={f.required}
+                            requiredMessage={f.requiredMessage}
+                            disabled={f.disabled?.(form)}
+                            disabledText={f.placeholder}
+                            options={optionsOf(f, form, editing ?? undefined)}
+                            value={picked(form[f.name])}
+                            onChange={(next) =>
+                              setForm((s) => {
+                                const after = { ...s, [f.name]: next.join(',') };
+                                return { ...after, ...f.alsoSet?.(s, after) };
+                              })
+                            }
+                          />
                         ) : f.type === 'multiselect' ? (
                           <Input
                             type='select'

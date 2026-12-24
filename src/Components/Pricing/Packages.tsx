@@ -21,20 +21,16 @@
 // the invoice behind it must stay explicable. Inactive is how a used package
 // leaves the dropdown.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import PackageFilterBar from './PackageFilterBar';
 import type { PackageFilters } from './PackageFilterBar';
 import StatusButton from './StatusButton';
+import { usePackageCatalogue } from './package.catalogue';
 import { packageFields } from './package.fields';
-import type { ServiceOption } from './package.fields';
-import type { ColumnDef, FieldOption } from '../Common/CrudPage';
+import type { ColumnDef } from '../Common/CrudPage';
 import { pricingApi, type Package } from '../../Services/pricing.api';
-import {
-  fetchCategoryOptions,
-  fetchServiceOptions,
-} from '../../Services/catalog.api';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -122,39 +118,25 @@ const columns: ColumnDef<Package>[] = [
 ];
 
 const Packages = () => {
-  const [categories, setCategories] = useState<FieldOption[]>([]);
-  const [services, setServices] = useState<ServiceOption[]>([]);
+  const { catalogue, ready } = usePackageCatalogue();
   const [filters, setFilters] = useState<PackageFilters>({
     categoryId: '',
     serviceId: '',
   });
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const [cats, svcs] = await Promise.all([
-        fetchCategoryOptions(),
-        fetchServiceOptions(),
-      ]);
-      if (cancelled) return;
-      setCategories(cats);
-      setServices(svcs);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const load = useCallback(
-    (query: { q?: string; page?: number; includeInactive?: boolean }) =>
-      pricingApi.packages.list({ ...query, ...filters }),
-    [filters],
+    async (query: { q?: string; page?: number; includeInactive?: boolean }) => {
+      // Edit reads a row's categories off the catalogue, so rows wait for it.
+      const [rows] = await Promise.all([
+        pricingApi.packages.list({ ...query, ...filters }),
+        ready,
+      ]);
+      return rows;
+    },
+    [filters, ready],
   );
 
-  const fields = useMemo(
-    () => packageFields(categories, services),
-    [categories, services],
-  );
+  const fields = useMemo(() => packageFields(catalogue), [catalogue]);
 
   return (
     <CrudPage<Package>
@@ -167,7 +149,7 @@ const Packages = () => {
       filterKey={`${filters.categoryId}/${filters.serviceId}`}
       toolbar={
         <PackageFilterBar
-          categories={categories}
+          categories={catalogue.categories}
           value={filters}
           onChange={setFilters}
         />

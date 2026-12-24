@@ -1,0 +1,90 @@
+// The dialog's own dropdowns (`Components/Common/Picker`): a closed control
+// that looks like the panel's selects, and a floating panel placed by script.
+
+.hf-picker-toggle {
+  // One line whatever is picked; the arrow keeps Bootstrap's own padding.
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.hf-picker-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hf-picker-panel {
+  position: fixed;
+  // Over the dialog's pinned Save row.
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba($black, 0.18);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.hf-picker-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+}
+
+.hf-picker-list {
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @include hf-visible-checkbox;
+
+  .form-check-input[type='checkbox'] {
+    flex: none;
+    margin: 2px 0 0;
+  }
+}
+
+body.dark-only .hf-picker-list {
+  @include hf-visible-checkbox-dark;
+}
+
+.hf-crud-dialog .hf-picker-row {
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-within {
+    background-color: rgba($primary-color, 0.1);
+  }
+}
+
+.hf-picker-none {
+  padding: 8px 6px;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.hf-picker-error {
+  margin-top: 3px;
+  color: $danger-color;
+  font-size: 12px;
+}

@@ -100,13 +100,31 @@ export async function fetchCategoryOptions() {
 }
 
 /**
- * Service options for the package screen (client, 18 Nov 2026). `categoryId`
- * rides along so the dialog's Category select can narrow the list.
+ * Every service, hidden ones included, for the Package dialog. Read page by
+ * page because the API caps `limit` at 100. Null when any page fails: half a
+ * list would make the missing services look deleted.
+ */
+export async function fetchAllServices(): Promise<CatalogService[] | null> {
+  const all: CatalogService[] = [];
+  for (let page = 1, pages = 1; page <= pages; page += 1) {
+    const result = await catalogApi.services.list({
+      includeInactive: true,
+      limit: 100,
+      page,
+    });
+    if (!result.ok) return null;
+    all.push(...result.value.rows);
+    pages = result.value.meta.pages;
+  }
+  return all;
+}
+
+/**
+ * Service options for the trainer dialog.
  *
- * `categoryName` rides along too, for the trainer dialog (client, 20 Nov
- * 2026): a provider's registration categories are stored as `specialisations`,
- * a `String[]` of category **names**, so matching is by name there and by id
- * on the package screen.
+ * `categoryName` rides along (client, 20 Nov 2026): a provider's registration
+ * categories are stored as `specialisations`, a `String[]` of category
+ * **names**, so that dialog matches by name.
  */
 export async function fetchServiceOptions() {
   // `limit` is capped at 100 by the API — 200 is a 400 and an empty dropdown.
