@@ -32,6 +32,7 @@ import Earnings from '../Components/Earnings/Earnings';
 import Categories from '../Components/Catalog/Categories';
 import Services from '../Components/Catalog/Services';
 import MandatoryQuestions from '../Components/Questions/MandatoryQuestions';
+import TrainingQuestions from '../Components/TrainingQuestions/TrainingQuestions';
 import Coupons from '../Components/Marketing/Coupons';
 import Packages from '../Components/Pricing/Packages';
 import {
@@ -77,6 +78,8 @@ export const routes: AppRoute[] = [
   // Mandatory questionnaire (client docx, 10-12-2026) -- a services-flow
   // setting, so it sits beside Services. /admin/questions/*.
   { path: `/catalog/mandatory-questions`, Component: <MandatoryQuestions /> },
+  // The trainer's questions after approval (client, 24-12-2026).
+  { path: `/catalog/training-questions`, Component: <TrainingQuestions /> },
 
   // Marketing — PDF 6.9 Coupons and Promotional Settings.
   { path: `/marketing/coupons`, Component: <Coupons /> },

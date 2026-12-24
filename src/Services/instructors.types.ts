@@ -235,6 +235,8 @@ export interface InstructorDetail extends Instructor {
   /** Every option, for the correction dropdown. */
   experienceOptions: ExperienceOptionRow[];
   allowedStages: OnboardingStage[];
+  /** `dd-mm-yyyy` the training questions were passed; null while pending. */
+  trainingCompletedAt: string | null;
   upcomingSessions: number;
   /** What the applicant still owes, from the shared onboarding calculator. */
   onboarding: {
