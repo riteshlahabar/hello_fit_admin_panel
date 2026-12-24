@@ -6,7 +6,7 @@
 // every permission on every request through PermissionsGuard. Nothing here is
 // an authorization decision.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Context from './index';
 import type { AdminIdentity } from './index';
@@ -16,6 +16,7 @@ interface AdminTokenClaims {
   sub?: string;
   aud?: string;
   role?: string;
+  roleName?: string;
   roles?: string[];
   perms?: string[];
   exp?: number;
@@ -45,6 +46,10 @@ function readClaims(token: string): AdminTokenClaims | null {
   }
 }
 
+/** `super-admin` -> `Super admin`, for a token from before `roleName`. */
+const humanise = (slug: string): string =>
+  slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ');
+
 function identityFrom(token: string | null): AdminIdentity | null {
   if (!token) return null;
   const claims = readClaims(token);
@@ -64,6 +69,7 @@ function identityFrom(token: string | null): AdminIdentity | null {
   return {
     id: claims.sub,
     role,
+    roleName: claims.roleName ?? humanise(role),
     roles: claims.roles?.length ? claims.roles : [role],
     permissions: claims.perms ?? [],
     name: claims.name ?? claims.email ?? 'Admin',
@@ -83,6 +89,14 @@ const AuthProvider = (props: AuthProviderProps) => {
     identityFrom(tokenStore.access),
   );
   const ready = true;
+
+  // The store changes behind this provider when a request renews the session
+  // or finds it cannot be renewed. Following it is what opens the login screen
+  // on a dead session, and picks up a changed name, role or permission.
+  useEffect(
+    () => tokenStore.subscribe(() => setAdmin(identityFrom(tokenStore.access))),
+    [],
+  );
 
   const signIn = useCallback(async (email: string, password: string) => {
     const result = await api.adminLogin(email, password);

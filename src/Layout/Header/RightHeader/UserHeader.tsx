@@ -8,17 +8,16 @@
 //
 // Cuba's three demo menu entries (Account -> /app/users/userProfile,
 // Inbox -> /app/email-app, Taskboard -> /app/todo-app) point at template pages
-// that do not exist in this panel. The dropdown keeps Cuba's shape with the
-// entries this panel actually has; the rest return as their screens are
-// brought across.
+// that do not exist in this panel, so the dropdown holds Log out alone.
+// Account went on 24-12-2026: with no profile page it opened the Dashboard.
 
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogIn, User } from 'react-feather';
+import { LogIn } from 'react-feather';
 import defaultProfile from '../../../assets/images/dashboard/profile.png';
 import { LI, UL, Image, P } from '../../../AbstractElements';
 import AuthContext from '../../../_helper/Auth';
-import { Account, Admin, LogOut } from '../../../Constant';
+import { Admin, LogOut } from '../../../Constant';
 import { PUBLIC_URL } from '../../../Config/base';
 
 const UserHeader = () => {
@@ -26,15 +25,11 @@ const UserHeader = () => {
   const { admin, logout } = useContext(AuthContext);
 
   const name = admin?.name || Admin;
-  const role = admin?.roles?.[0] || Admin;
+  const role = admin?.roleName || Admin;
 
   const onLogout = async () => {
     await logout();
     navigate(`${PUBLIC_URL}/login`);
-  };
-
-  const UserMenuRedirect = (redirect: string) => {
-    navigate(redirect);
   };
 
   return (
@@ -55,14 +50,6 @@ const UserHeader = () => {
         </div>
       </div>
       <UL attrUL={{ className: 'simple-list profile-dropdown onhover-show-div' }}>
-        <LI
-          attrLI={{
-            onClick: () =>
-              UserMenuRedirect(`${PUBLIC_URL}/profile`),
-          }}>
-          <User />
-          <span>{Account} </span>
-        </LI>
         <LI attrLI={{ onClick: onLogout }}>
           <LogIn />
           <span>{LogOut}</span>

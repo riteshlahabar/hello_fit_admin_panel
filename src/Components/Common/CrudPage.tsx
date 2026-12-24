@@ -44,9 +44,12 @@ import {
 import { toast } from 'react-toastify';
 import { Breadcrumbs, Btn, H3, H5 } from '../../AbstractElements';
 import type { Listed, PageMeta } from '../../Services/masters.api';
+import FieldError from './FieldError';
 import CheckListPicker from './Picker/CheckListPicker';
 import IconPicker from './Picker/IconPicker';
 import { RowMenu } from './RowMenu';
+import type { FieldErrors, SaveError } from './fieldErrors';
+import { useFieldErrors } from './useFieldErrors';
 
 /** What a `select`, `multiselect`, `checkboxes` or `checklist` field offers. */
 export interface FieldOption {
@@ -104,11 +107,13 @@ export interface FieldDef<T> {
    */
   transient?: boolean;
   /**
-   * Emptying it on an edit clears the stored value: text is sent as null, a
-   * number as its `defaultValue`. Without this an emptied field is left out
+   * Emptying it on an edit clears the stored value: its `defaultValue` is
+   * sent, or null when it has none. Without this an emptied field is left out
    * of the body, so the old value stays.
    */
   clearable?: boolean;
+  /** Refuses a value before it is sent; the message goes under the field. */
+  validate?: (value: string, form: FormValues) => string | undefined;
   /** Full-width rather than Cuba's default half. */
   wide?: boolean;
   /** Initial value when adding. */
@@ -146,13 +151,17 @@ export interface CrudPageProps<T extends { id: string }> {
   parent?: string;
   columns: ColumnDef<T>[];
   fields: FieldDef<T>[];
+  /**
+   * Reads one page. Keep it in `useCallback` over the screen's own filters: a
+   * new function is a new list, so it is read again from page 1.
+   */
   load: (query: {
     q?: string;
     page?: number;
     includeInactive?: boolean;
   }) => Promise<{ ok: true; value: Listed<T> } | { ok: false; message: string }>;
   /** Omitted where the API has no create route — see `canCreate`. */
-  create?: (body: Record<string, unknown>) => Promise<{ ok: boolean; error?: { message: string } }>;
+  create?: (body: Record<string, unknown>) => Promise<{ ok: boolean; error?: SaveError }>;
   /**
    * Omitted where the API has no update route — the Edit button goes with it.
    * Bookings is the case: PDF 6.6 gives the administrator status *actions*,
@@ -161,7 +170,7 @@ export interface CrudPageProps<T extends { id: string }> {
   update?: (
     id: string,
     body: Record<string, unknown>,
-  ) => Promise<{ ok: boolean; error?: { message: string } }>;
+  ) => Promise<{ ok: boolean; error?: SaveError }>;
   /**
    * Omitted where the API has no delete route, and on Customers, Trainers and
    * Bookings, whose delete shows its own dialog (`DeleteButton`).
@@ -297,16 +306,29 @@ const CrudPage = <T extends { id: string }>({
     setPage(1);
   }
 
+  // A filter changed: its page 1, not the page the last list was on.
+  const [seenLoad, setSeenLoad] = useState(() => load);
+  if (load !== seenLoad) {
+    setSeenLoad(() => load);
+    setPage(1);
+  }
+
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
   const [form, setForm] = useState<FormState>(() => initialForm(fields));
   const [saving, setSaving] = useState(false);
+  const { errorOf, show, fail, reset } = useFieldErrors(fields, form);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     const result = await load({ q: search || undefined, page, includeInactive });
     if (result.ok) {
+      // The last row of the last page is gone: show the page before it.
+      if (result.value.rows.length === 0 && page > result.value.meta.pages) {
+        setPage(Math.max(1, result.value.meta.pages));
+        return;
+      }
       setRows(result.value.rows);
       setMeta(result.value.meta);
     } else {
@@ -323,12 +345,14 @@ const CrudPage = <T extends { id: string }>({
   const openAdd = () => {
     setEditing(null);
     setForm(initialForm(fields));
+    reset();
     setOpen(true);
   };
 
   const openEdit = (row: T) => {
     setEditing(row);
     setForm(formFromRow(fields, row));
+    reset();
     setOpen(true);
   };
 
@@ -336,6 +360,15 @@ const CrudPage = <T extends { id: string }>({
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const found: FieldErrors = {};
+    for (const f of fields) {
+      if (editing && f.createOnly) continue;
+      const message = f.validate?.(String(form[f.name] ?? ''), form);
+      if (message) found[f.name] = message;
+    }
+    if (Object.keys(found).length) return show(found);
+
     setSaving(true);
 
     // Empty optional fields are omitted rather than sent as "" — the API's
@@ -357,8 +390,7 @@ const CrudPage = <T extends { id: string }>({
       )
         body[f.name] = value ?? '';
       else if (value === '' || value === undefined) {
-        if (editing && f.clearable)
-          body[f.name] = f.type === 'number' ? Number(f.defaultValue ?? 0) : null;
+        if (editing && f.clearable) body[f.name] = f.defaultValue ?? null;
       }
       else if (f.type === 'number') body[f.name] = Number(value);
       else body[f.name] = value;
@@ -381,7 +413,7 @@ const CrudPage = <T extends { id: string }>({
       setOpen(false);
       void refresh();
     } else {
-      toast.error(result.error?.message ?? 'Something went wrong');
+      fail(result.error);
     }
   };
 
@@ -753,6 +785,7 @@ const CrudPage = <T extends { id: string }>({
                             // Package dialog's Services needs (client, 19 Nov
                             // 2026) — and the API refuses an empty list too.
                             required={f.required}
+                            invalid={Boolean(errorOf(f.name))}
                             // 108px shows five rows; 140 showed seven and was
                             // the tallest single thing in the dialog.
                             style={{ height: 'auto', minHeight: '108px' }}
@@ -784,6 +817,7 @@ const CrudPage = <T extends { id: string }>({
                             type='select'
                             id={f.name}
                             required={f.required}
+                            invalid={Boolean(errorOf(f.name))}
                             value={String(form[f.name] ?? '')}
                             onChange={(e) =>
                               setForm((s) => ({
@@ -803,6 +837,7 @@ const CrudPage = <T extends { id: string }>({
                             type={f.type === 'textarea' ? 'textarea' : f.type ?? 'text'}
                             id={f.name}
                             required={f.required}
+                            invalid={Boolean(errorOf(f.name))}
                             placeholder={f.placeholder}
                             value={String(form[f.name] ?? '')}
                             onChange={(e) =>
@@ -813,6 +848,7 @@ const CrudPage = <T extends { id: string }>({
                             }
                           />
                         )}
+                        <FieldError message={errorOf(f.name)} />
                         {f.help ? (
                           <span className='f-light f-12'>{f.help}</span>
                         ) : null}

@@ -26,9 +26,11 @@ import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import DeleteButton from '../Common/DeleteButton';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
-import { ddMmYyyyHhMmSs } from '../../Services/date';
+import { ddMmYyyyHhMmSs, isFutureDay } from '../../Services/date';
 import { customersApi, type Customer } from '../../Services/customers.api';
 import type { UserStatus } from '../../Services/admins.api';
 
@@ -81,6 +83,10 @@ const columns: ColumnDef<Customer>[] = [
   },
 ];
 
+const STATUS_FIELDS = [
+  { name: 'reason', label: 'Reason', id: 'customerStatusReason' },
+];
+
 /** `POST :id/status`. Suspending also revokes their refresh tokens. */
 const StatusModal = ({
   customer,
@@ -93,8 +99,10 @@ const StatusModal = ({
   const [status, setStatus] = useState<UserStatus>(customer.user.status);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, fail, reset } = useFieldErrors(STATUS_FIELDS, { reason });
 
   const toggle = () => {
+    reset();
     setStatus(customer.user.status);
     setReason('');
     setOpen((v) => !v);
@@ -115,7 +123,7 @@ const StatusModal = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -158,9 +166,11 @@ const StatusModal = ({
                 rows={3}
                 required
                 minLength={3}
+                invalid={Boolean(errorOf('reason'))}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
+              <FieldError message={errorOf('reason')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Saving…' : 'Save'}
@@ -188,6 +198,8 @@ const fields: FieldDef<Customer>[] = [
     name: 'gender',
     label: 'Gender',
     type: 'select',
+    clearable: true,
+    defaultValue: 'UNDISCLOSED',
     options: [
       { value: 'FEMALE', label: 'Female' },
       { value: 'MALE', label: 'Male' },
@@ -195,11 +207,19 @@ const fields: FieldDef<Customer>[] = [
       { value: 'UNDISCLOSED', label: 'Undisclosed' },
     ],
   },
-  { name: 'dob', label: 'Date of birth', type: 'date' },
-  { name: 'goal', label: 'Goal' },
+  {
+    name: 'dob',
+    label: 'Date of birth',
+    type: 'date',
+    clearable: true,
+    validate: (value) =>
+      isFutureDay(value) ? 'Date of birth cannot be in the future' : undefined,
+  },
+  { name: 'goal', label: 'Goal', clearable: true },
   {
     name: 'healthNotes',
     label: 'Health notes',
+    clearable: true,
     type: 'textarea',
     wide: true,
   },

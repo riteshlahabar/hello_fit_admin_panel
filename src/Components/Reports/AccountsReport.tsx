@@ -46,8 +46,9 @@ const AccountsReport = ({ range }: { range: RangeQuery }) => {
       headers={['Metric', 'Total now', 'New in range']}
       loading={loading}
       error={error}>
-      {rows.map((row) => (
-        <tr key={row.label}>
+      {/* By position: '— active' is a row of both groups, and the list is fixed. */}
+      {rows.map((row, i) => (
+        <tr key={i}>
           <td>{row.label}</td>
           <td>{row.value}</td>
           <td>{row.inRange === undefined ? '—' : row.inRange}</td>

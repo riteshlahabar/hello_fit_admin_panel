@@ -93,6 +93,7 @@ const fields: FieldDef<Role>[] = [
   {
     name: 'description',
     label: 'Description',
+    clearable: true,
     type: 'textarea',
     wide: true,
   },

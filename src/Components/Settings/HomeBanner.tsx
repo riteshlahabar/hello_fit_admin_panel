@@ -17,7 +17,12 @@ import { Breadcrumbs, Btn } from '../../AbstractElements';
 import BannerForm from './BannerForm';
 import BannerImage from './BannerImage';
 import BannerPreview from './BannerPreview';
-import { validateAll, type BannerFieldName } from './banner.fields';
+import { focusFirstError, mapSaveError } from '../Common/fieldErrors';
+import {
+  BANNER_FIELDS,
+  validateAll,
+  type BannerFieldName,
+} from './banner.fields';
 import {
   cmsApi,
   toBannerForm,
@@ -83,7 +88,12 @@ const HomeBannerScreen = () => {
     setSaving(false);
 
     if (!result.ok) {
-      toast.error(result.error.message);
+      const refused = mapSaveError(result.error, BANNER_FIELDS);
+      setErrors(refused.errors);
+      toast.error(
+        Object.values(refused.errors)[0] ?? refused.other ?? 'Something went wrong',
+      );
+      requestAnimationFrame(() => focusFirstError(refused.errors, BANNER_FIELDS));
       return;
     }
     adopt(result.data);

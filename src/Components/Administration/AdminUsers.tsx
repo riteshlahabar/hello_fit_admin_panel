@@ -30,6 +30,8 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
 import {
@@ -86,6 +88,15 @@ const columns: ColumnDef<AdminUser>[] = [
   },
 ];
 
+const STATUS_FIELDS = [
+  { name: 'reason', label: 'Reason', id: 'adminStatusReason' },
+];
+
+const PASSWORD_FIELDS = [
+  { name: 'password', label: 'New password', id: 'newPassword' },
+  { name: 'confirm', label: 'Confirm', id: 'confirmPassword' },
+];
+
 /** `POST :id/status`. Suspending also revokes their refresh tokens. */
 const StatusModal = ({
   admin,
@@ -98,8 +109,10 @@ const StatusModal = ({
   const [status, setStatus] = useState<UserStatus>(admin.status);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, fail, reset } = useFieldErrors(STATUS_FIELDS, { reason });
 
   const toggle = () => {
+    reset();
     setStatus(admin.status);
     setReason('');
     setOpen((v) => !v);
@@ -120,7 +133,7 @@ const StatusModal = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -160,9 +173,11 @@ const StatusModal = ({
                 type='textarea'
                 id='adminStatusReason'
                 rows={3}
+                invalid={Boolean(errorOf('reason'))}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
+              <FieldError message={errorOf('reason')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Saving…' : 'Save'}
@@ -189,8 +204,13 @@ const ResetPasswordModal = ({ admin }: { admin: AdminUser }) => {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, show, fail, reset } = useFieldErrors(PASSWORD_FIELDS, {
+    password,
+    confirm,
+  });
 
   const toggle = () => {
+    reset();
     setPassword('');
     setConfirm('');
     setOpen((v) => !v);
@@ -199,7 +219,7 @@ const ResetPasswordModal = ({ admin }: { admin: AdminUser }) => {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (password !== confirm) {
-      toast.error('The two passwords do not match');
+      show({ confirm: 'The two passwords do not match' });
       return;
     }
     setSaving(true);
@@ -210,7 +230,7 @@ const ResetPasswordModal = ({ admin }: { admin: AdminUser }) => {
       toast.success('Password reset. Their sessions have been signed out.');
       setOpen(false);
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -242,9 +262,11 @@ const ResetPasswordModal = ({ admin }: { admin: AdminUser }) => {
                 id='newPassword'
                 required
                 autoComplete='new-password'
+                invalid={Boolean(errorOf('password'))}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              <FieldError message={errorOf('password')} />
               <span className='f-light f-12'>{PASSWORD_HELP}</span>
             </div>
             <div className='mb-3'>
@@ -254,9 +276,11 @@ const ResetPasswordModal = ({ admin }: { admin: AdminUser }) => {
                 id='confirmPassword'
                 required
                 autoComplete='new-password'
+                invalid={Boolean(errorOf('confirm'))}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
               />
+              <FieldError message={errorOf('confirm')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Resetting…' : 'Reset'}
@@ -306,7 +330,12 @@ const AdminUsers = () => {
       createOnly: true,
     },
     { name: 'name', label: 'Full name', required: true },
-    { name: 'mobile', label: 'Mobile', placeholder: '+91 98765 43210' },
+    {
+      name: 'mobile',
+      label: 'Mobile',
+      placeholder: '+91 98765 43210',
+      clearable: true,
+    },
     {
       name: 'password',
       label: 'Password',
@@ -328,6 +357,7 @@ const AdminUsers = () => {
       label: 'Branch',
       type: 'select',
       options: branches,
+      clearable: true,
       readValue: (r) => r.branchId ?? '',
     },
   ];

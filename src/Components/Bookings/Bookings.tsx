@@ -26,6 +26,8 @@ import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import DeleteButton from '../Common/DeleteButton';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import { currentSession } from './currentSession';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
@@ -287,6 +289,8 @@ interface StatusHistoryRow {
   sessions: number;
 }
 
+const CANCEL_FIELDS = [{ name: 'reason', label: 'Reason', id: 'cancelReason' }];
+
 /** `POST :id/cancel`. Reason mandatory; no refund is issued. */
 const CancelModal = ({
   booking,
@@ -298,8 +302,10 @@ const CancelModal = ({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, fail, reset } = useFieldErrors(CANCEL_FIELDS, { reason });
 
   const toggle = () => {
+    reset();
     setReason('');
     setOpen((v) => !v);
   };
@@ -317,7 +323,7 @@ const CancelModal = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -349,9 +355,11 @@ const CancelModal = ({
                 rows={3}
                 required
                 minLength={3}
+                invalid={Boolean(errorOf('reason'))}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
+              <FieldError message={errorOf('reason')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Cancelling…' : 'Cancel booking'}

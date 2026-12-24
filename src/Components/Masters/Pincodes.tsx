@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import FieldError from '../Common/FieldError';
+import { useFieldErrors } from '../Common/useFieldErrors';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
 import { mastersApi } from '../../Services/masters.api';
 import type { Pincode } from '../../Services/masters.api';
@@ -23,6 +25,11 @@ const columns: ColumnDef<Pincode>[] = [
   },
 ];
 
+const BULK_FIELDS = [
+  { name: 'areaId', label: 'Area', id: 'bulkArea' },
+  { name: 'codes', label: 'Pincode', id: 'bulkCodes' },
+];
+
 /**
  * Bulk attach, in Cuba's ModalTag shape. A city launch arrives as a pasted
  * list of pincodes; the API reports which codes it skipped rather than failing
@@ -39,8 +46,12 @@ const BulkModal = ({
   const [areaId, setAreaId] = useState('');
   const [codes, setCodes] = useState('');
   const [saving, setSaving] = useState(false);
+  const { errorOf, fail, reset } = useFieldErrors(BULK_FIELDS, { areaId, codes });
 
-  const toggle = () => setOpen((v) => !v);
+  const toggle = () => {
+    reset();
+    setOpen((v) => !v);
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -64,7 +75,7 @@ const BulkModal = ({
       setOpen(false);
       onDone();
     } else {
-      toast.error(result.error.message);
+      fail(result.error);
     }
   };
 
@@ -92,6 +103,7 @@ const BulkModal = ({
                 type='select'
                 id='bulkArea'
                 required
+                invalid={Boolean(errorOf('areaId'))}
                 value={areaId}
                 onChange={(e) => setAreaId(e.target.value)}>
                 <option value=''>— select —</option>
@@ -101,6 +113,7 @@ const BulkModal = ({
                   </option>
                 ))}
               </Input>
+              <FieldError message={errorOf('areaId')} />
             </div>
             <div className='mb-3'>
               <Label for='bulkCodes'>Pincodes *</Label>
@@ -110,9 +123,11 @@ const BulkModal = ({
                 rows={6}
                 required
                 placeholder={'411001\n411002\n411003'}
+                invalid={Boolean(errorOf('codes'))}
                 value={codes}
                 onChange={(e) => setCodes(e.target.value)}
               />
+              <FieldError message={errorOf('codes')} />
             </div>
             <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
               {saving ? 'Adding…' : 'Add'}

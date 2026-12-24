@@ -62,6 +62,9 @@ export function ddMmYyyyHhMmSs(value: string | Date | null | undefined): string 
   return `${ddMmYyyy(parsed)} ${clock}`;
 }
 
+/** Whether a date input's `YYYY-MM-DD` is after today in India. Empty is not. */
+export const isFutureDay = (day: string): boolean => day > istDayInput();
+
 /**
  * `YYYY-MM-DD` for an `<input type="date">`, `offsetDays` from today **in
  * India** — the value every From/To filter on this panel starts at.
