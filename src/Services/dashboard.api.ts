@@ -44,6 +44,7 @@ export type PaymentState =
   | 'CREATED'
   | 'AUTHORIZED'
   | 'CAPTURED'
+  | 'PARTIALLY_REFUNDED'
   | 'FAILED'
   | 'REFUNDED';
 

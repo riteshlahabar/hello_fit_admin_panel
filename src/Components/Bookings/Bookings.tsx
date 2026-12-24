@@ -10,25 +10,22 @@
 // and **Delete** (client, 16-12-2026), which is refused while a session is
 // open, so an open booking is cancelled first.
 //
-// **Cancelling does not refund.** It cancels every session not already
-// finished and writes the reason to `booking_status_history`. A refund is its
-// own module with its own policy slabs and audit; issuing one silently from a
-// table action would hide money movement from finance.
+// **Cancelling a paid booking refunds it** (client, 24-12-2026): `CancelModal`
+// says how much before, and the API's message says so after.
 //
 // One Status dropdown carries both groups — client instruction, 10 Nov 2026.
 // Values are prefixed `s:` / `p:` so one select can drive two different query
 // parameters. The Payment column is separate and unchanged.
 
 import { Fragment, useCallback, useState } from 'react';
-import { Button, Form, Input, Label, Modal, ModalBody } from 'reactstrap';
+import { Button, Input, Modal, ModalBody } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { Btn, H5 } from '../../AbstractElements';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import DeleteButton from '../Common/DeleteButton';
-import FieldError from '../Common/FieldError';
-import { useFieldErrors } from '../Common/useFieldErrors';
 import BookingStatus from './BookingStatus';
+import CancelModal from './CancelModal';
 import { currentSession } from './currentSession';
 import type { BadgeTone } from '../Common/StatusBadge';
 import type { ColumnDef } from '../Common/CrudPage';
@@ -69,6 +66,12 @@ const PAYMENT_TONE: Record<PaymentStatus, BadgeTone> = {
 
 const labelOf = (value: string, from: { value: string; label: string }[]) =>
   from.find((o) => o.value === value)?.label ?? value;
+
+const PaymentBadge = ({ status }: { status: PaymentStatus }) => (
+  <StatusBadge tone={PAYMENT_TONE[status]}>
+    {labelOf(status, PAYMENT_OPTIONS)}
+  </StatusBadge>
+);
 
 /*
  * A package booking has many sessions. The row shows the current one
@@ -137,9 +140,7 @@ const columns: ColumnDef<Booking>[] = [
     header: 'Payment',
     cell: (r) => (
       <div>
-        <StatusBadge tone={PAYMENT_TONE[r.paymentStatus]}>
-          {labelOf(r.paymentStatus, PAYMENT_OPTIONS)}
-        </StatusBadge>
+        <PaymentBadge status={r.paymentStatus} />
         <div className='f-light f-12'>{`₹${Number(r.payable).toFixed(2)}`}</div>
       </div>
     ),
@@ -167,6 +168,7 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
 
   const sessions = (data?.sessions ?? []) as BookingSessionDetail[];
   const history = (data?.statusHistory ?? []) as StatusHistoryRow[];
+  const paymentStatus = (data?.paymentStatus ?? booking.paymentStatus) as PaymentStatus;
 
   return (
     <Fragment>
@@ -193,6 +195,10 @@ const ViewModal = ({ booking }: { booking: Booking }) => {
             <p className='mb-0'>Loading…</p>
           ) : (
             <Fragment>
+              <p>
+                {`Payment ₹${Number(booking.payable).toFixed(2)} `}
+                <PaymentBadge status={paymentStatus} />
+              </p>
               <table className='table'>
                 <thead>
                   <tr>
@@ -296,97 +302,6 @@ interface StatusHistoryRow {
   /** How many of the booking's sessions this one change moved. */
   sessions: number;
 }
-
-const CANCEL_FIELDS = [{ name: 'reason', label: 'Reason', id: 'cancelReason' }];
-
-/** `POST :id/cancel`. Reason mandatory; no refund is issued. */
-const CancelModal = ({
-  booking,
-  onDone,
-}: {
-  booking: Booking;
-  onDone: () => void;
-}) => {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [saving, setSaving] = useState(false);
-  const { errorOf, fail, reset } = useFieldErrors(CANCEL_FIELDS, { reason });
-
-  const toggle = () => {
-    reset();
-    setReason('');
-    setOpen((v) => !v);
-  };
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    const result = await bookingsApi.cancel(booking.id, reason.trim());
-    setSaving(false);
-
-    if (result.ok) {
-      // The message carries the session count the API actually cancelled, and
-      // says the refund is separate.
-      toast.success(result.message ?? 'Cancelled');
-      setOpen(false);
-      onDone();
-    } else {
-      fail(result.error);
-    }
-  };
-
-  return (
-    <Fragment>
-      <Btn
-        attrBtn={{ color: 'danger', size: 'sm', outline: true, onClick: toggle }}>
-        Cancel
-      </Btn>
-      <Modal className='fade show' isOpen={open} toggle={toggle}>
-        <div className='modal-header'>
-          <H5
-            attrH5={{ className: 'modal-title' }}>{`Cancel ${booking.code}`}</H5>
-          <Button
-            color='transparent'
-            className='btn-close float-end'
-            onClick={toggle}
-            type='button'
-            aria-label='Close'
-          />
-        </div>
-        <ModalBody>
-          <Form className='needs-validation' onSubmit={submit}>
-            <div className='mb-3'>
-              <Label for='cancelReason'>Reason *</Label>
-              <Input
-                type='textarea'
-                id='cancelReason'
-                rows={3}
-                required
-                minLength={3}
-                invalid={Boolean(errorOf('reason'))}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-              <FieldError message={errorOf('reason')} />
-            </div>
-            <Btn attrBtn={{ color: 'primary', type: 'submit', disabled: saving }}>
-              {saving ? 'Cancelling…' : 'Cancel booking'}
-            </Btn>
-            <Btn
-              attrBtn={{
-                color: 'secondary',
-                className: 'm-l-5',
-                type: 'button',
-                onClick: toggle,
-              }}>
-              Close
-            </Btn>
-          </Form>
-        </ModalBody>
-      </Modal>
-    </Fragment>
-  );
-};
 
 const Bookings = () => {
   // One select, two query parameters. `s:` → status, `p:` → paymentStatus.

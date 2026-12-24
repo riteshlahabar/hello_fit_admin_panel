@@ -7,8 +7,8 @@
 // response), permitted status actions, and detail for support.
 //
 // No create and no update. A booking is made by the customer; an admin may
-// cancel one, or delete one that is finished (client, 16-12-2026), and **cancelling does not refund** —
-// refunds are their own module with their own policy slabs and audit.
+// cancel one, which refunds it when it was paid (client, 24-12-2026), or delete
+// one that is finished (client, 16-12-2026).
 
 import { api } from './api';
 import { listed, qs } from './masters.api';
@@ -74,6 +74,14 @@ export interface Booking {
   sessionCounts?: SessionCounts;
 }
 
+/** What Cancel would do to a booking. */
+export interface CancelPreview {
+  cancellableSessions: number;
+  /** Rupees the customer gets back, GST included. */
+  refundAmount: number;
+  paid: boolean;
+}
+
 export interface BookingListQuery extends ListQuery {
   status?: SessionStatus | '';
   paymentStatus?: PaymentStatus | '';
@@ -91,9 +99,13 @@ export const bookingsApi = {
   /** `bookings:delete`, Super Admin by default. Refused while a session is open or money is pending. */
   remove: (id: string) => api.delete<{ id: string }>(`${BASE}/${id}`),
 
-  /** `bookings:edit`. Cancels every session not already finished. */
+  /** `bookings:edit`. What the dialog tells the admin. Changes nothing. */
+  cancelPreview: (id: string) =>
+    api.get<CancelPreview>(`${BASE}/${id}/cancel-preview`),
+
+  /** `bookings:edit`. Cancels every session not already finished, and refunds. */
   cancel: (id: string, reason: string) =>
-    api.post<{ code: string; cancelledSessions: number }>(
+    api.post<{ code: string; cancelledSessions: number; refundAmount: number }>(
       `${BASE}/${id}/cancel`,
       { reason },
     ),

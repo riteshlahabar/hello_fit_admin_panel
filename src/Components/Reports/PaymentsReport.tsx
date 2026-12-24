@@ -18,12 +18,13 @@ import {
   type RangeQuery,
 } from '../../Services/reports.api';
 
-/** Only CAPTURED is money in the bank; FAILED and REFUNDED are not. */
+/** Only CAPTURED is all still in the bank: the refunded ones gave some back. */
 const TONE: Record<string, BadgeTone> = {
   CAPTURED: 'light-success',
   AUTHORIZED: 'light-info',
   PENDING: 'light-warning',
   FAILED: 'light-danger',
+  PARTIALLY_REFUNDED: 'light-secondary',
   REFUNDED: 'light-secondary',
 };
 

@@ -41,6 +41,7 @@ const STATE_TONE: Record<PaymentState, BadgeTone> = {
   AUTHORIZED: 'light-info',
   CAPTURED: 'light-success',
   FAILED: 'light-danger',
+  PARTIALLY_REFUNDED: 'light-warning',
   REFUNDED: 'light-warning',
 };
 

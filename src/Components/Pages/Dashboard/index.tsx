@@ -129,6 +129,9 @@ const Dashboard = () => {
   const instructors = summary?.instructors;
   const sessions = summary?.sessions.byStatus;
   const payments = summary?.payments;
+  const byPayment = summary?.bookings.byPaymentStatus;
+  // In full or in part: a booking leaves the Paid tile either way.
+  const refunded = byPayment && byPayment.REFUNDED + byPayment.PARTIALLY_REFUNDED;
   const dash = (value: number | undefined) => (value === undefined ? '—' : value);
 
   return (
@@ -244,7 +247,7 @@ const Dashboard = () => {
                   />
                   <CountBox
                     title='Refunded'
-                    value={dash(summary?.bookings.byPaymentStatus.REFUNDED)}
+                    value={dash(refunded)}
                     icon='return-box'
                     to='/management/payments'
                   />
