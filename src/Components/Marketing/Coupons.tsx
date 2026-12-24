@@ -208,6 +208,15 @@ const StatusButton = ({
   );
 };
 
+/**
+ * A retired code comes back as the same coupon, with its earlier uses counted.
+ * The API's message says so.
+ */
+const create = async (body: Record<string, unknown>) => {
+  const result = await couponsApi.create(body);
+  return result.ok ? { ok: true, notice: result.message } : result;
+};
+
 const Coupons = () => {
   const [validity, setValidity] =
     useState<NonNullable<CouponListQuery['validity']>>('all');
@@ -233,7 +242,7 @@ const Coupons = () => {
       columns={columns}
       fields={fields}
       load={load}
-      create={couponsApi.create}
+      create={create}
       update={couponsApi.update}
       remove={couponsApi.remove}
       deleteVerb='Retire'

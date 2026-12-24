@@ -133,6 +133,8 @@ const PermissionsModal = ({
 
   const isSuperAdmin = role.slug === SUPER_ADMIN_SLUG;
   const groups = useMemo(() => groupByModule(catalogue), [catalogue]);
+  // Nobody may give a permission they do not have; the API refuses it too.
+  const locked = catalogue.some((p) => p.canGive === false);
 
   // The current set is read on the click that opens the dialog, not from an
   // effect on `open`: the table holds one of these per role, and an effect
@@ -167,6 +169,7 @@ const PermissionsModal = ({
     setChecked((current) => {
       const next = new Set(current);
       for (const item of items) {
+        if (item.canGive === false) continue;
         if (on) next.add(item.id);
         else next.delete(item.id);
       }
@@ -233,6 +236,9 @@ const PermissionsModal = ({
                   that the dialog opened on the role's real set. */}
               <span className='f-light f-12 d-block mb-3'>
                 {`${checked.size} of ${catalogue.length} selected`}
+                {locked
+                  ? '. The greyed ones are permissions you do not have yourself, so you cannot change them.'
+                  : ''}
               </span>
 
               {groups.map(({ module, items }) => {
@@ -244,6 +250,7 @@ const PermissionsModal = ({
                         id={`module-${module}`}
                         type='checkbox'
                         checked={all}
+                        disabled={items.every((i) => i.canGive === false)}
                         onChange={(e) => toggleModule(items, e.target.checked)}
                       />
                       <label className='fw-bold' htmlFor={`module-${module}`}>
@@ -257,6 +264,7 @@ const PermissionsModal = ({
                             id={item.id}
                             type='checkbox'
                             checked={checked.has(item.id)}
+                            disabled={item.canGive === false}
                             onChange={() => toggleOne(item.id)}
                           />
                           <label

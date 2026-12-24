@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
+import { ddMmYyyy } from '../../Services/date';
 import { mastersApi } from '../../Services/masters.api';
 import type { City } from '../../Services/masters.api';
 
@@ -12,7 +13,7 @@ const columns: ColumnDef<City>[] = [
   { header: 'Branches', cell: (r) => r._count?.branches ?? 0 },
   {
     header: 'Launch',
-    cell: (r) => (r.launchDate ? r.launchDate.slice(0, 10) : '—'),
+    cell: (r) => ddMmYyyy(r.launchDate),
   },
   {
     header: 'Status',

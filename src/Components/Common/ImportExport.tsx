@@ -53,9 +53,8 @@ const ImportExport = ({ exportUrl, importUrl, fileBase, onImported }: Props) => 
     const outcome = await uploadImport(importUrl, file);
     setBusy(false);
     if (outcome.errors.length) setFailed(outcome);
-    else if (outcome.ok) toast.success(
-      outcome.count === undefined ? outcome.message : `${outcome.count} row(s) imported`,
-    );
+    // The API's own words: "3 added, 1 updated, 9 skipped (no change)".
+    else if (outcome.ok) toast.success(outcome.message);
     else toast.error(outcome.message);
     if (outcome.ok || (outcome.count ?? 0) > 0) onImported?.();
   };

@@ -61,6 +61,10 @@
 // lavender input tint were the two things there that were never HelloFit's.
 @import './styles/login-brand.scss';
 
+// Ours. Tablet and small laptop: a list never gets narrower than its columns
+// need, it scrolls sideways instead. See the file.
+@import './styles/tablet-tables.scss';
+
 // Ours. Phone layout for every admin table — scroll sideways, no wrapping;
 // all inside a max-width 767.98px query. See the file.
 @import './styles/mobile-tables.scss';

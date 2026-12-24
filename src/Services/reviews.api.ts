@@ -108,16 +108,17 @@ export const reviewsApi = {
 };
 
 /**
- * The state filter on **Trainer Reviews** offers Pending and Submitted only —
- * client instruction, 10 Nov 2026. Customer Reviews offers every state
- * (`REVIEW_STATES`) since 24-12-2026. The enum still has PUBLISHED, FLAGGED, HIDDEN and EXPIRED and
- * rows in those states still appear in the table; they are simply not
- * filterable, because what an operator is looking for here is the queue of
- * reviews not yet dealt with.
+ * The state filter on **Trainer Reviews**: Pending and Submitted from the
+ * client's 10 Nov 2026 list, with Published, Hidden and Expired added
+ * 24-12-2026. Flagged rows show in the table but are not offered here;
+ * Customer Reviews offers every state (`REVIEW_STATES`).
  */
 export const REVIEW_STATE_FILTERS: { value: ReviewState; label: string }[] = [
   { value: 'PENDING', label: 'Pending' },
   { value: 'SUBMITTED', label: 'Submitted' },
+  { value: 'PUBLISHED', label: 'Published' },
+  { value: 'HIDDEN', label: 'Hidden' },
+  { value: 'EXPIRED', label: 'Expired' },
 ];
 
 /** Every state: the badge on a row, and the Customer Reviews filter. */

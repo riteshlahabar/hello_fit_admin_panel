@@ -56,6 +56,8 @@ export interface Permission {
   module: string;
   action: string;
   description: string | null;
+  /** Whether the signed-in admin has it, and so may put it into a role. */
+  canGive?: boolean;
 }
 
 export interface RolePermission {
@@ -74,6 +76,8 @@ export interface Role {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  /** Whether the signed-in admin may give this role. On the list response. */
+  canGive?: boolean;
   /** On the list response. */
   _count?: { adminUsers: number; rolePermissions: number };
   /** On the detail response only. */

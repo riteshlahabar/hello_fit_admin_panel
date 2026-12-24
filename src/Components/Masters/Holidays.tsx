@@ -2,12 +2,13 @@ import { useCallback } from 'react';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
 import type { ColumnDef, FieldDef } from '../Common/CrudPage';
+import { ddMmYyyy } from '../../Services/date';
 import { mastersApi } from '../../Services/masters.api';
 import type { Holiday } from '../../Services/masters.api';
 import { useCityOptions } from './useCityOptions';
 
 const columns: ColumnDef<Holiday>[] = [
-  { header: 'Date', cell: (r) => r.date.slice(0, 10) },
+  { header: 'Date', cell: (r) => ddMmYyyy(r.date) },
   { header: 'Title', cell: (r) => r.title },
   {
     header: 'Scope',

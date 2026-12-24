@@ -33,8 +33,7 @@ const TrainingQuestionTable = (p: Props) => {
   const arrow = (c: TrainingSort) => (p.sortBy === c ? (p.sortDir === 'asc' ? ' ▲' : ' ▼') : '');
 
   return (
-    // Tall enough that a short list never clips the row menu.
-    <div className='table-responsive' style={{ minHeight: '300px' }}>
+    <div className='table-responsive'>
       <Table hover className='table-border-horizontal hf-crud-table'>
         <thead>
           <tr>
