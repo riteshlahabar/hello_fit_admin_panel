@@ -24,6 +24,7 @@ import TrainerAvailability from './TrainerAvailability';
 import TrainerServiceAreas from './TrainerServiceAreas';
 import TrainerServicesPanel from './TrainerServicesPanel';
 import TrainerDecision from './TrainerDecision';
+import TrainerRulesSignature from './TrainerRulesSignature';
 import type { BadgeTone } from '../Common/StatusBadge';
 import {
   instructorsApi,
@@ -135,6 +136,7 @@ const TrainerDetail = () => {
                       documents={row.documents}
                       onDone={() => void read()}
                     />
+                    <TrainerRulesSignature instructorId={row.id} />
                     {/* Before Services and the decision: the pick is what
                         makes the certificates mandatory, so it is settled
                         while the documents are still on screen. */}
