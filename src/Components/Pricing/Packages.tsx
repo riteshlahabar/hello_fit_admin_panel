@@ -6,7 +6,7 @@
 //
 // Shape agreed before building, per the standing rule: columns Name ·
 // Services · Sessions · Persons · Free · Validity · Percent · Sort · Active;
-// filters `q` and "show inactive"; row actions Edit and Activate/Deactivate.
+// filters Category, Service, `q` and "show inactive"; row actions Edit and Activate/Deactivate.
 //
 // **A package holds a percent, never a price.** The money is the service's
 // `basePrice`: base x persons x sessions, then the percent.
@@ -24,6 +24,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import StatusBadge from '../Common/StatusBadge';
 import CrudPage from '../Common/CrudPage';
+import PackageFilterBar from './PackageFilterBar';
+import type { PackageFilters } from './PackageFilterBar';
 import StatusButton from './StatusButton';
 import { packageFields } from './package.fields';
 import type { ServiceOption } from './package.fields';
@@ -122,6 +124,10 @@ const columns: ColumnDef<Package>[] = [
 const Packages = () => {
   const [categories, setCategories] = useState<FieldOption[]>([]);
   const [services, setServices] = useState<ServiceOption[]>([]);
+  const [filters, setFilters] = useState<PackageFilters>({
+    categoryId: '',
+    serviceId: '',
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -141,8 +147,8 @@ const Packages = () => {
 
   const load = useCallback(
     (query: { q?: string; page?: number; includeInactive?: boolean }) =>
-      pricingApi.packages.list(query),
-    [],
+      pricingApi.packages.list({ ...query, ...filters }),
+    [filters],
   );
 
   const fields = useMemo(
@@ -158,6 +164,14 @@ const Packages = () => {
       columns={columns}
       fields={fields}
       load={load}
+      filterKey={`${filters.categoryId}/${filters.serviceId}`}
+      toolbar={
+        <PackageFilterBar
+          categories={categories}
+          value={filters}
+          onChange={setFilters}
+        />
+      }
       create={pricingApi.packages.create}
       update={pricingApi.packages.update}
       remove={pricingApi.packages.remove}

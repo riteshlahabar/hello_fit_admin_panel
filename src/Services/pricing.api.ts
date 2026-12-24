@@ -44,6 +44,11 @@ export interface Package {
 
 
 
+export interface PackageListQuery extends ListQuery {
+  categoryId?: string;
+  serviceId?: string;
+}
+
 /**
  * Weekdays arrive comma-joined from the dialog's seven checkboxes. **No day
  * ticked means "any weekday", so an empty value sends `[]`** rather than
@@ -84,7 +89,7 @@ const PACKAGES = '/admin/packages';
 
 export const pricingApi = {
   packages: {
-    list: async (query: ListQuery = {}) =>
+    list: async (query: PackageListQuery = {}) =>
       listed<Package>(await api.get<Package[]>(`${PACKAGES}${qs(query)}`)),
     create: (body: Record<string, unknown>) =>
       api.post<Package>(PACKAGES, packageBody(body)),

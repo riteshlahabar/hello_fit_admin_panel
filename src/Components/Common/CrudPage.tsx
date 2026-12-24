@@ -157,6 +157,8 @@ export interface CrudPageProps<T extends { id: string }> {
   toolbar?: ReactNode;
   /** Bumped by a parent filter to force a reload. */
   reloadKey?: string | number;
+  /** The parent filters' current value; a change goes back to page 1. */
+  filterKey?: string;
   /** Masters with no isActive column hide the "show inactive" switch. */
   hasActiveFlag?: boolean;
   /** Wording for that switch — admin users show removed, not retired. */
@@ -243,6 +245,7 @@ const CrudPage = <T extends { id: string }>({
   deleteVerb = 'Retire',
   toolbar,
   reloadKey,
+  filterKey,
   hasActiveFlag = true,
   inactiveLabel = 'Show retired',
   hasSearch = true,
@@ -267,6 +270,14 @@ const CrudPage = <T extends { id: string }>({
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [includeInactive, setIncludeInactive] = useState(false);
+
+  // Set while rendering, not in an effect: an effect would first fetch the
+  // new filter at the old page.
+  const [seenFilterKey, setSeenFilterKey] = useState(filterKey);
+  if (filterKey !== seenFilterKey) {
+    setSeenFilterKey(filterKey);
+    setPage(1);
+  }
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
