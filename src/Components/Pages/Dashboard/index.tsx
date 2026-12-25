@@ -132,6 +132,12 @@ const Dashboard = () => {
   const byPayment = summary?.bookings.byPaymentStatus;
   // In full or in part: a booking leaves the Paid tile either way.
   const refunded = byPayment && byPayment.REFUNDED + byPayment.PARTIALLY_REFUNDED;
+  // Every payment that was taken, refunded since or not: refunds have their own tile.
+  const captured = payments && [
+    payments.CAPTURED,
+    payments.PARTIALLY_REFUNDED,
+    payments.REFUNDED,
+  ];
   const dash = (value: number | undefined) => (value === undefined ? '—' : value);
 
   return (
@@ -193,10 +199,14 @@ const Dashboard = () => {
           <Col xl='3' sm='6' className='box-col-6'>
             <Tile
               title='Payments captured'
-              total={payments ? money(payments.CAPTURED.amount) : '—'}
+              total={
+                captured
+                  ? money(captured.reduce((sum, row) => sum + Number(row.amount), 0))
+                  : '—'
+              }
               hint={
-                payments
-                  ? `${payments.CAPTURED.count} on this day · ${payments.FAILED.count} failed`
+                captured
+                  ? `${captured.reduce((sum, row) => sum + row.count, 0)} on this day · ${payments.FAILED.count} failed`
                   : undefined
               }
               color='success'
