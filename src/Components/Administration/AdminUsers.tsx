@@ -348,8 +348,13 @@ const AdminUsers = () => {
       name: 'roleId',
       label: 'Role',
       type: 'select',
-      options: roles,
+      // An account keeps showing the role it has, even one that cannot be given.
+      options: (_form, row) =>
+        roles.filter((r) => r.canGive || r.value === row?.roleId),
       required: true,
+      help: roles.every((r) => r.canGive)
+        ? undefined
+        : 'Only roles whose permissions you have yourself are listed.',
       readValue: (r) => r.roleId,
     },
     {

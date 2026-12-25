@@ -161,7 +161,12 @@ export interface CrudPageProps<T extends { id: string }> {
     includeInactive?: boolean;
   }) => Promise<{ ok: true; value: Listed<T> } | { ok: false; message: string }>;
   /** Omitted where the API has no create route — see `canCreate`. */
-  create?: (body: Record<string, unknown>) => Promise<{ ok: boolean; error?: SaveError }>;
+  create?: (body: Record<string, unknown>) => Promise<{
+    ok: boolean;
+    error?: SaveError;
+    /** Said instead of "… created", when there is more to say. */
+    notice?: string;
+  }>;
   /**
    * Omitted where the API has no update route — the Edit button goes with it.
    * Bookings is the case: PDF 6.6 gives the administrator status *actions*,
@@ -403,13 +408,15 @@ const CrudPage = <T extends { id: string }>({
       return;
     }
 
-    const result = editing
+    const result: Awaited<ReturnType<NonNullable<typeof create>>> = editing
       ? await update!(editing.id, body)
       : await create!(body);
     setSaving(false);
 
     if (result.ok) {
-      toast.success(editing ? `${singular} updated` : `${singular} created`);
+      toast.success(
+        result.notice ?? `${singular} ${editing ? 'updated' : 'created'}`,
+      );
       setOpen(false);
       void refresh();
     } else {
@@ -428,7 +435,7 @@ const CrudPage = <T extends { id: string }>({
 
     const result = await remove(row.id);
     if (result.ok) {
-      toast.success(`${deleteVerb}d`);
+      toast.success(deleteVerb === 'Unmap' ? 'Unmapped' : `${deleteVerb}d`);
       void refresh();
     } else {
       // The API refuses with a reason — "3 service areas still point at this

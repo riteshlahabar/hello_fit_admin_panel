@@ -1,0 +1,29 @@
+// Every admin list between a phone and a full desktop (client, 24-12-2026).
+//
+// `.hf-crud-table` is `table-layout: fixed`: it always takes the width of its
+// box and shares that between the columns. At 768px nine columns got about
+// 70px each, so headers broke letter by letter, a date ran over the booking
+// code and a long badge ran into the next column.
+//
+// Fix: a least width for the table, by its number of columns. The box around it
+// (`.table-responsive`) already scrolls sideways when the table is wider.
+// `:has()` counts the columns here, so no screen has to pass its number.
+//
+// Below 768px `mobile-tables.scss` takes over; from 1400px nothing here applies.
+
+$hf-column: 124px;
+
+@media (min-width: 768px) and (max-width: 1399.98px) {
+  @for $count from 6 through 12 {
+    .hf-crud-table:has(> thead > tr > th:nth-child(#{$count}):last-child) {
+      min-width: $hf-column * $count;
+    }
+  }
+
+  // A badge longer than its column wraps between words, inside the column.
+  .hf-crud-table .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}

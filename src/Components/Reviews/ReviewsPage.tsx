@@ -27,7 +27,7 @@
 //
 // The state filter offers every state on Customer Reviews (client, 24-12-2026:
 // a review must be found once published, to put it on the website home page).
-// Trainer Reviews keeps **Pending and Submitted only** (client, 10 Nov 2026).
+// Trainer Reviews offers all but Flagged (`REVIEW_STATE_FILTERS`).
 //
 // The home page checkbox, the extra columns and filters and the export are
 // Customer Reviews only; a trainer's review is never public.
