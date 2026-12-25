@@ -214,7 +214,7 @@ const StatusButton = ({
  */
 const create = async (body: Record<string, unknown>) => {
   const result = await couponsApi.create(body);
-  return result.ok ? { ok: true, notice: result.message } : result;
+  return result.ok ? { ok: true, notice: result.message ?? undefined } : result;
 };
 
 const Coupons = () => {
