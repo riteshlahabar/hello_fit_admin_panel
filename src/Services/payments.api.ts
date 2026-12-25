@@ -13,10 +13,12 @@ import { api } from './api';
 import { listed, qs } from './masters.api';
 import type { ListQuery } from './masters.api';
 
+/** The gateway's state, with a captured payment split by what was refunded. */
 export type PaymentState =
   | 'CREATED'
   | 'AUTHORIZED'
   | 'CAPTURED'
+  | 'PARTIALLY_REFUNDED'
   | 'FAILED'
   | 'REFUNDED';
 
@@ -82,5 +84,6 @@ export const PAYMENT_STATES: { value: PaymentState; label: string }[] = [
   { value: 'AUTHORIZED', label: 'Authorized' },
   { value: 'CAPTURED', label: 'Captured' },
   { value: 'FAILED', label: 'Failed' },
+  { value: 'PARTIALLY_REFUNDED', label: 'Partially refunded' },
   { value: 'REFUNDED', label: 'Refunded' },
 ];
