@@ -23,7 +23,7 @@ import hellofitLogo from '../assets/images/logo/hellofit-logo.png';
 
 const Signin = () => {
   const navigate = useNavigate();
-  const { signIn, isAuthenticated, ready } = useContext(AuthContext);
+  const { signIn, isAuthenticated, ready, notice } = useContext(AuthContext);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -84,6 +84,10 @@ const Signin = () => {
               {error ? (
                 <div className='alert alert-danger' role='alert'>
                   {error}
+                </div>
+              ) : notice ? (
+                <div className='alert alert-success' role='status'>
+                  {notice}
                 </div>
               ) : null}
 

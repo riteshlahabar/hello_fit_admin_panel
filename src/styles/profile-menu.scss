@@ -1,0 +1,11 @@
+// The header's profile menu. Cuba's is 160px, sized for one-word entries;
+// "Change my password" needs a little more to stay on one line. Kept to the
+// right edge, so the extra width grows into the page and not off the screen.
+// Phones have Cuba's own full-width rule.
+@media (min-width: 576px) {
+  .page-wrapper .page-header .header-wrapper .nav-right .profile-dropdown {
+    width: 216px;
+    left: unset;
+    right: 0;
+  }
+}

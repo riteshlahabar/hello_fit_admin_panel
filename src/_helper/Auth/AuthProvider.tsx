@@ -88,6 +88,7 @@ const AuthProvider = (props: AuthProviderProps) => {
   const [admin, setAdmin] = useState<AdminIdentity | null>(() =>
     identityFrom(tokenStore.access),
   );
+  const [notice, setNotice] = useState<string | null>(null);
   const ready = true;
 
   // The store changes behind this provider when a request renews the session
@@ -112,6 +113,7 @@ const AuthProvider = (props: AuthProviderProps) => {
         message: 'The server returned a token this panel cannot read.',
       };
     }
+    setNotice(null);
     setAdmin(identity);
     return { ok: true as const };
   }, []);
@@ -127,6 +129,11 @@ const AuthProvider = (props: AuthProviderProps) => {
     setAdmin(null);
   }, []);
 
+  const endSession = useCallback((message: string) => {
+    setNotice(message);
+    tokenStore.clear();
+  }, []);
+
   const can = useCallback(
     (permission: string) => admin?.permissions.includes(permission) ?? false,
     [admin],
@@ -138,10 +145,12 @@ const AuthProvider = (props: AuthProviderProps) => {
       ready,
       signIn,
       logout,
+      endSession,
+      notice,
       isAuthenticated: admin !== null,
       can,
     }),
-    [admin, ready, signIn, logout, can],
+    [admin, ready, signIn, logout, endSession, notice, can],
   );
 
   return <Context.Provider value={value}>{props.children}</Context.Provider>;

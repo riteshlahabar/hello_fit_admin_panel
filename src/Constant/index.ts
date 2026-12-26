@@ -9,6 +9,7 @@ export const Loading = 'Loading...';
 export const Admin = 'Admin';
 export const Inbox = 'Inbox';
 export const Taskboard = 'Taskboard';
+export const ChangeMyPassword = 'Change my password';
 export const LogOut = 'Log out';
 export const ViewAll = 'View All';
 export const Notification = 'Notification';

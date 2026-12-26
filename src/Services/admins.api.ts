@@ -162,6 +162,10 @@ export async function fetchRoleOptions() {
   return result.value.rows.map((r) => ({ value: r.id, label: r.name }));
 }
 
+/** The API's own rule for an admin password (STRONG_PASSWORD in its DTO). */
+export const STRONG_PASSWORD =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,128}$/;
+
 /** The password rule the API enforces, stated once for the help text. */
 export const PASSWORD_HELP =
   'At least 12 characters with an upper-case letter, a lower-case letter, a digit and a symbol.';

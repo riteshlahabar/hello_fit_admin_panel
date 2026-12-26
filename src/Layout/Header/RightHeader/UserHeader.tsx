@@ -8,21 +8,24 @@
 //
 // Cuba's three demo menu entries (Account -> /app/users/userProfile,
 // Inbox -> /app/email-app, Taskboard -> /app/todo-app) point at template pages
-// that do not exist in this panel, so the dropdown holds Log out alone.
+// that do not exist in this panel, so the dropdown holds only
+// Change my password (client, 26-12-2026) and Log out.
 // Account went on 24-12-2026: with no profile page it opened the Dashboard.
 
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogIn } from 'react-feather';
+import { Lock, LogIn } from 'react-feather';
 import defaultProfile from '../../../assets/images/dashboard/profile.png';
 import { LI, UL, Image, P } from '../../../AbstractElements';
 import AuthContext from '../../../_helper/Auth';
-import { Admin, LogOut } from '../../../Constant';
+import { Admin, ChangeMyPassword, LogOut } from '../../../Constant';
 import { PUBLIC_URL } from '../../../Config/base';
+import ChangePasswordModal from '../../../Components/Administration/ChangePasswordModal';
 
 const UserHeader = () => {
   const navigate = useNavigate();
   const { admin, logout } = useContext(AuthContext);
+  const [changing, setChanging] = useState(false);
 
   const name = admin?.name || Admin;
   const role = admin?.roleName || Admin;
@@ -50,11 +53,18 @@ const UserHeader = () => {
         </div>
       </div>
       <UL attrUL={{ className: 'simple-list profile-dropdown onhover-show-div' }}>
+        <LI attrLI={{ onClick: () => setChanging(true) }}>
+          <Lock />
+          <span>{ChangeMyPassword}</span>
+        </LI>
         <LI attrLI={{ onClick: onLogout }}>
           <LogIn />
           <span>{LogOut}</span>
         </LI>
       </UL>
+      {changing ? (
+        <ChangePasswordModal onClose={() => setChanging(false)} />
+      ) : null}
     </li>
   );
 };

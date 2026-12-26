@@ -27,6 +27,10 @@ export interface AuthContextValue {
     password: string,
   ) => Promise<{ ok: true } | { ok: false; message: string }>;
   logout: () => Promise<void>;
+  /** Signs out here because the server has ended the session, and says why. */
+  endSession: (notice: string) => void;
+  /** What `endSession` said, for the login page. */
+  notice: string | null;
   /** True when a usable admin access token is held. */
   isAuthenticated: boolean;
   can: (permission: string) => boolean;
