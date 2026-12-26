@@ -4,7 +4,7 @@
 // gone: the rows and the badge are this admin's own inbox on the API. A click
 // on an unread row marks it read. There is no "Check all": no page lists them.
 
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import SvgIcon from '../../../Components/Common/Component/SvgIcon';
 import { Notification } from '../../../Constant';
 import { ddMmYyyyHhMmSs } from '../../../Services/date';
@@ -18,6 +18,7 @@ const Notificationbar = () => {
   const { can } = useContext(AuthContext);
   const allowed = can('dashboard:view');
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLLIElement>(null);
   const [rows, setRows] = useState<AdminNotification[]>([]);
   const [unread, setUnread] = useState(0);
 
@@ -32,6 +33,17 @@ const Notificationbar = () => {
 
   useEffect(load, [load]);
 
+  // On a phone a tap elsewhere hides the list. `open` has to follow, or the next
+  // tap on the bell only closes what is already hidden.
+  useEffect(() => {
+    if (!open) return;
+    const onLeave = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onLeave);
+    return () => document.removeEventListener('pointerdown', onLeave);
+  }, [open]);
+
   const read = async (row: AdminNotification) => {
     if (row.readAt) return;
     const result = await notificationsApi.markRead(row.id);
@@ -40,7 +52,7 @@ const Notificationbar = () => {
 
   return (
     // Cuba opens the list on hover, so that is when it is read again.
-    <li className='onhover-dropdown' onMouseEnter={load}>
+    <li className='onhover-dropdown' ref={rootRef} onMouseEnter={load}>
       <div className='notification-box' onClick={() => setOpen(!open)}>
         <SvgIcon iconId='notification' />
         {unread > 0 ? (

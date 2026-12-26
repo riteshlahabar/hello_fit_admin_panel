@@ -21,7 +21,7 @@ export interface Coupon {
   discountValue: number;
   maxDiscount: number | null;
   minBookingAmount: number;
-  /** Calendar day, YYYY-MM-DD. */
+  /** Calendar day, dd-mm-yyyy. */
   validFrom: string;
   validTo: string;
   usageLimit: number | null;

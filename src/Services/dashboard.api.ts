@@ -49,7 +49,7 @@ export type PaymentState =
   | 'REFUNDED';
 
 export interface DashboardSummary {
-  /** The calendar day the booking, session and payment counts describe. */
+  /** The calendar day the booking, session and payment counts describe, dd-mm-yyyy. */
   date: string;
   customers: CustomerCounts;
   instructors: InstructorCounts;

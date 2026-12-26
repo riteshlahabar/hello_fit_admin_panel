@@ -13,6 +13,7 @@ import { api } from './api';
 import { qs } from './masters.api';
 import { istDayInput } from './date';
 
+/** Days as the API sends them, dd-mm-yyyy. */
 export interface ReportRange {
   from: string;
   to: string;
@@ -51,6 +52,7 @@ export interface AccountsReport {
 export interface BookingsReport {
   range: ReportRange;
   rows: {
+    /** dd-mm-yyyy. */
     date: string;
     bookings: number;
     sessions: number;

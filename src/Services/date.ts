@@ -11,8 +11,8 @@
 //
 // **Most dates in this panel never come here.** The API already sends
 // `dd-mm-yyyy` on the routes that have been converted, and those strings are
-// printed as they arrive — `new Date('02-12-2026')` is a parse error waiting
-// to happen. This is only for the routes that still send an ISO instant.
+// printed as they arrive — `new Date('02-12-2026')` reads 12 February. A
+// `dd-mm-yyyy` day that does come here is returned as it is.
 
 export const IST_ZONE = 'Asia/Kolkata';
 
@@ -24,14 +24,19 @@ const istWallClock = (instant: Date): Date =>
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
+/** A day the API already sends as `dd-mm-yyyy`. */
+const DAY = /^(\d{2})-(\d{2})-(\d{4})$/;
+
 /**
- * An ISO date or instant → `02-12-2026`, read in IST.
+ * An ISO date or instant → `02-12-2026`, read in IST. A `dd-mm-yyyy` day comes
+ * back unchanged.
  *
  * Anything unparseable comes back as an em dash rather than
  * "Invalid Date" — a table cell is not the place to report a bad payload.
  */
 export function ddMmYyyy(value: string | Date | null | undefined): string {
   if (!value) return '—';
+  if (typeof value === 'string' && DAY.test(value)) return value;
 
   const parsed = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(parsed.getTime())) return '—';
@@ -61,6 +66,10 @@ export function ddMmYyyyHhMmSs(value: string | Date | null | undefined): string 
 
   return `${ddMmYyyy(parsed)} ${clock}`;
 }
+
+/** `02-12-2026` or an ISO date → the `2026-12-02` a date input holds. */
+export const dayInput = (value: string): string =>
+  value.replace(DAY, '$3-$2-$1').slice(0, 10);
 
 /** Whether a date input's `YYYY-MM-DD` is after today in India. Empty is not. */
 export const isFutureDay = (day: string): boolean => day > istDayInput();

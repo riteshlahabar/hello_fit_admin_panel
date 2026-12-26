@@ -51,8 +51,23 @@ body.dark-only .login-card {
     radial-gradient(circle at 82% 78%, rgba($secondary-color, 0.1), transparent 52%),
     linear-gradient(135deg, $dark-body-background 0%, $dark-card-background 100%);
 
-  input {
-    background-color: $dark-card-inbox;
-    color: $dark-all-font-color;
+  // Cuba keeps the card white in dark mode and lightens the text on it. The card
+  // goes dark instead, and the fields stay one step lighter than the card.
+  .login-main {
+    background-color: $dark-card-background;
+
+    .theme-form {
+      h4,
+      label,
+      p {
+        color: $dark-all-font-color;
+      }
+
+      input {
+        background-color: $dark-card-inbox !important;
+        border-color: $dark-card-border;
+        color: $dark-all-font-color;
+      }
+    }
   }
 }

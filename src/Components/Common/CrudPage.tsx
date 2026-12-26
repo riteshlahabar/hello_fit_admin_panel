@@ -44,6 +44,7 @@ import {
 import { toast } from 'react-toastify';
 import { Breadcrumbs, Btn, H3, H5 } from '../../AbstractElements';
 import type { Listed, PageMeta } from '../../Services/masters.api';
+import { dayInput } from '../../Services/date';
 import FieldError from './FieldError';
 import CheckListPicker from './Picker/CheckListPicker';
 import IconPicker from './Picker/IconPicker';
@@ -258,7 +259,7 @@ function formFromRow<T extends { id: string }>(
       : (row as unknown as Record<string, unknown>)[f.name];
     if (f.type === 'checkbox') state[f.name] = Boolean(raw);
     else if (raw === null || raw === undefined) state[f.name] = '';
-    else if (f.type === 'date') state[f.name] = String(raw).slice(0, 10);
+    else if (f.type === 'date') state[f.name] = dayInput(String(raw));
     else state[f.name] = raw as string | number;
   }
   return state;
